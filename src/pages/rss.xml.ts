@@ -27,7 +27,7 @@ export async function GET(context: APIContext) {
     description: book.data.description || "",
     pubDate: book.data.finishedDate,
     link: `/book/${book.id}/`,
-    author: book.data.authors?.join(", ") || "Unknown",
+    author: "Konstantin",
     categories: [
       book.data.genre?.primary,
       ...(book.data.genre?.secondary || []),
