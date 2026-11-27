@@ -55,24 +55,11 @@ export class TufteArticle extends LitElement {
         padding-top: 5rem;
         padding-bottom: 5rem;
         padding-left: 12.5%;
-        background-color: color-mix(
-          in oklch,
-          var(--tufte-background-color, #fffff8) 85%,
-          transparent
-        );
         border: 1px solid
           color-mix(in oklch, var(--tufte-text-color, #111) 10%, transparent);
         backdrop-filter: blur(20px) saturate(160%);
         -webkit-backdrop-filter: blur(20px) saturate(160%);
         counter-reset: sidenote-counter;
-      }
-
-      @supports not (
-        (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-      ) {
-        .page {
-          background-color: var(--tufte-background-color, #fffff8);
-        }
       }
 
       @media (max-width: 760px) {

@@ -125,7 +125,7 @@
   --color-harvest-orange-900: hsl(26.3 80.4% 10%);
   --color-harvest-orange-950: hsl(26.9 82.9% 6.9%);
 
-  --color-base-100: var(--color-ash-brown-800);
+  --color-base-100: var(--color-khaki-beige-900);
   --color-base-200: var(--color-khaki-beige-800);
   --color-base-300: var(--color-khaki-beige-700);
   --color-base-content: var(--color-eggshell-50);
