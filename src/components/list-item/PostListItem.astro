@@ -1,32 +1,42 @@
 ---
-import type { PostListEntry } from "../../types";
+import type { BlogPost } from "../../types";
 import FormattedDate from "../FormattedDate.astro";
+import { sanitizeViewTransitionName } from "../../utils/sanitizeViewTransitionName";
 
-type Props = PostListEntry & { basePath: string };
+type Props = BlogPost;
 
-const { id, data, basePath } = Astro.props;
-const { title, description, pubDate } = data;
+const { id, data } = Astro.props;
+const { title, subtitle, description, pubDate } = data;
+
+const transitionName = sanitizeViewTransitionName(title);
 ---
 
-<li class="list-none h-entry">
-  <a
-    href={basePath + id}
-    class="list-card h-36 grid-cols-[1fr_auto] grid-rows-[auto_auto_auto] u-url"
-  >
-    <span class="list-card-ornament" aria-hidden="true"></span>
-    <span class="font-display text-lg line-clamp-1 col-span-2 p-name">
-      {title}
-    </span>
-    {description && (
-      <span class="font-serif text-sm text-foreground-subtle line-clamp-1 col-span-2 mt-0.5 p-summary">
-        {description}
+<li class="card list-none bg-base-200 row-span-3 grid grid-rows-subgrid h-entry">
+  <div class="card-body row-span-3 grid grid-rows-subgrid gap-y-2">
+    <h2 class="card-title flex-col items-start gap-0 font-medium text-balance">
+      <span
+        class="font-display text-lg inline p-name"
+        style={`view-transition-name: --header-${transitionName};`}
+      >
+        {title}
       </span>
-    )}
-    <time
-      class="text-xs text-foreground-subtle mt-2 col-start-2 row-start-3 self-end text-right dt-published"
-      datetime={pubDate.toISOString()}
-    >
-      <FormattedDate date={pubDate} />
-    </time>
-  </a>
+      {subtitle && (
+        <span
+          class="font-galnoy italic text-sm font-medium text-base-content block text-pretty"
+          style={`view-transition-name: --subheader-${transitionName};`}
+        >
+          {subtitle}
+        </span>
+      )}
+    </h2>
+
+    <p class="text-pretty p-summary">{description}</p>
+
+    <div class="card-actions items-center justify-between">
+      <FormattedDate className="dt-published" date={pubDate} />
+      <a class="btn btn-sm btn-secondary u-url" href={"/blog/" + id}>
+        Lesen
+      </a>
+    </div>
+  </div>
 </li>
