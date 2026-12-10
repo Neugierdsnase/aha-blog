@@ -1,0 +1,255 @@
+---
+interface Props {
+  rating: number;
+}
+
+const { rating } = Astro.props;
+---
+
+<span
+  class="star-rating"
+  data-rating-burst
+  tabindex="0"
+  role="img"
+  aria-label={`Bewertung: ${rating} von 10`}
+  style={`--n: ${rating}`}
+>
+  <span class="rating-icon" aria-hidden="true">󰓎</span>
+  <span class="rating-score" aria-hidden="true">{rating}</span>
+  {rating > 0 && (
+    <span class="burst" aria-hidden="true">
+      {Array.from({ length: rating }, (_, i) => (
+        <span class="burst-star" style={`--i: ${i}`} />
+      ))}
+    </span>
+  )}
+</span>
+
+<script>
+  // One-shot burst each time the pointer (or keyboard focus) enters a rating.
+  const ACTIVE = "is-bursting";
+  const SELECTOR = "[data-rating-burst]";
+
+  function burst(rating: HTMLElement) {
+    if (rating.classList.contains(ACTIVE)) return;
+    rating.classList.add(ACTIVE);
+    const animations = rating.getAnimations({ subtree: true });
+    void Promise.allSettled(animations.map(({ finished }) => finished)).then(
+      () => rating.classList.remove(ACTIVE),
+    );
+  }
+
+  function ratingFrom(target: EventTarget | null) {
+    return target instanceof Element
+      ? target.closest<HTMLElement>(SELECTOR)
+      : null;
+  }
+
+  document.addEventListener("pointerover", (event) => {
+    const rating = ratingFrom(event.target);
+    const from = event.relatedTarget;
+    if (rating && !(from instanceof Node && rating.contains(from))) {
+      burst(rating);
+    }
+  });
+
+  document.addEventListener("focusin", (event) => {
+    const rating = ratingFrom(event.target);
+    if (rating?.matches(":focus-visible")) burst(rating);
+  });
+</script>
+
+<style>
+  /* Not `.rating`: that is daisyUI's rating component and styles every child */
+  .star-rating {
+    /* Spring with ~16% overshoot, see https://developer.chrome.com/docs/css-ui/css-linear-easing-function */
+    --spring: linear(
+      0,
+      0.009,
+      0.035 2.1%,
+      0.141,
+      0.281 6.7%,
+      0.723 12.9%,
+      0.938 16.7%,
+      1.017,
+      1.077,
+      1.121,
+      1.149 24.3%,
+      1.159,
+      1.163,
+      1.161,
+      1.154 29.9%,
+      1.129 32.8%,
+      1.051 39.6%,
+      1.017 43.1%,
+      0.991,
+      0.977 51%,
+      0.974 53.8%,
+      0.975 57.1%,
+      0.997 69.8%,
+      1.003 76.9%,
+      1
+    );
+    --out: 700ms;
+    --hold: 600ms;
+    --out-twinkle: 600ms;
+    --stagger: 40ms;
+
+    position: relative;
+    display: inline-block;
+    border-radius: var(--radius-field);
+    outline-offset: 2px;
+  }
+
+  .rating-icon,
+  .rating-score {
+    display: inline-block;
+  }
+
+  /* Anchored on the centre of the leading star glyph */
+  .burst {
+    position: absolute;
+    top: 50%;
+    left: 0.5em;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .burst-star {
+    --angle: calc(var(--i) / var(--n) * 1turn - 0.25turn);
+    --radius: max(1.75em, calc(var(--n) * 0.22em));
+    --open: rotate(var(--angle)) translateX(var(--radius))
+      rotate(calc(-1 * var(--angle))) scale(1);
+    /* Half a turn back along the circle, so stars swirl outwards */
+    --closed: rotate(calc(var(--angle) - 0.5turn)) translateX(0)
+      rotate(calc(-1 * var(--angle) - 1turn)) scale(0.7);
+
+    position: absolute;
+    translate: -50% -50%;
+    font-size: 0.85em;
+    line-height: 1;
+    opacity: 0;
+    transform: var(--closed);
+
+    &::after {
+      content: "\F04CE";
+      display: block;
+      color: var(--color-primary);
+      text-shadow: 0 0 0.4em currentColor;
+    }
+
+    &:nth-child(odd)::after {
+      color: var(--color-warning);
+    }
+  }
+
+  .star-rating.is-bursting {
+    /* The score hands its sparkle to the stars and takes it back as they fade */
+    :is(.rating-icon, .rating-score) {
+      animation:
+        twinkle-out var(--out-twinkle) ease-in forwards,
+        twinkle-in var(--out-twinkle) ease-out calc(var(--out) + var(--hold))
+          forwards;
+    }
+
+    .burst-star {
+      --delay: calc(var(--i) * var(--stagger));
+
+      animation: burst-out var(--out) var(--spring) var(--delay) both;
+
+      &::after {
+        animation:
+          twinkle calc(var(--hold) / 2) ease-in-out
+            calc(var(--delay) + var(--out)) 2 alternate,
+          twinkle-out var(--out-twinkle) ease-in
+            calc(var(--delay) + var(--out) + var(--hold)) forwards;
+      }
+    }
+  }
+
+  @keyframes burst-out {
+    from {
+      opacity: 0;
+      transform: var(--closed);
+    }
+    to {
+      opacity: 1;
+      transform: var(--open);
+    }
+  }
+
+  /* Stars stay put and flicker away instead of springing back */
+  @keyframes twinkle-out {
+    25% {
+      opacity: 0.3;
+      scale: 1.08;
+      filter: brightness(1.6);
+    }
+    45% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.2;
+      filter: brightness(1.6);
+    }
+    to {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  @keyframes twinkle-in {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+    30% {
+      opacity: 0.2;
+      filter: brightness(1.6);
+    }
+    55% {
+      opacity: 1;
+    }
+    75% {
+      opacity: 0.3;
+      scale: 1.08;
+      filter: brightness(1.6);
+    }
+    /* Explicit: the implicit end would resolve to twinkle-out's filled 0 */
+    to {
+      opacity: 1;
+      scale: 1;
+      filter: none;
+    }
+  }
+
+  @keyframes twinkle {
+    to {
+      scale: 1.08;
+      rotate: 18deg;
+      filter: brightness(1.3);
+    }
+  }
+
+  @keyframes fade {
+    20%,
+    80% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star-rating.is-bursting {
+      :is(.rating-icon, .rating-score),
+      .burst-star::after {
+        animation: none;
+      }
+
+      .burst-star {
+        transform: var(--open);
+        animation: fade calc(var(--out) + var(--hold) + var(--out-twinkle))
+          ease-in-out;
+      }
+    }
+  }
+</style>

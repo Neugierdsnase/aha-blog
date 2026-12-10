@@ -1,4 +1,5 @@
 ---
+import RatingBurst from "../RatingBurst.astro";
 import type { BookPost } from "../../types";
 import { genreLabels } from "../../utils/genreLabels";
 import { sanitizeViewTransitionName } from "../../utils/sanitizeViewTransitionName";
@@ -25,9 +26,9 @@ const authorsDisplay =
     : fullAuthors;
 ---
 
-<li class="card list-none bg-base-200 @container">
-  <div class="p-4 pt-6">
-    <h2 class="text-balance">
+<li class="card list-none bg-base-200 row-span-4 grid grid-rows-subgrid">
+  <div class="card-body row-span-4 grid grid-rows-subgrid gap-y-2">
+    <h2 class="card-title flex-col items-start gap-0 font-medium text-balance">
       <span
         class="font-display text-lg inline"
         style={`view-transition-name: --header-${transitionName};`}
@@ -36,7 +37,7 @@ const authorsDisplay =
       </span>
       {subtitle && (
         <span
-          class="font-galnoy italic text-sm font-medium text-base-content block text-balance"
+          class="font-galnoy italic text-sm font-medium text-base-content block text-pretty"
           style={`view-transition-name: --subheader-${transitionName};`}
         >
           {subtitle}
@@ -44,11 +45,11 @@ const authorsDisplay =
       )}
     </h2>
 
-    <div class="uppercase text-primary/70 my-4 tracking-widest">
+    <p class="uppercase text-primary/70 tracking-widest">
       {genreLabels[genre.primary] ?? genre.primary.replace("-", " ")}
-    </div>
+    </p>
 
-    <span class="max-w-2/3 float-left">
+    <div>
       <span style={`view-transition-name: --author-${transitionName};`}>
         {authorsDisplay}
       </span>
@@ -59,12 +60,12 @@ const authorsDisplay =
       {rating != null && (
         <>
           <span class="mx-1 text-secondary">󰣏</span>
-          <span class="font-datatype">{`{p:${rating * 10}}`}</span>
+          <RatingBurst rating={rating} />
         </>
       )}
       {isAudiobook && (
         <span
-          class="text-xxs text-base-primary/70 uppercase tracking-widest row-start-4 col-start-1 mt-1 self-end flex items-baseline gap-1"
+          class="text-xxs text-base-primary/70 uppercase tracking-widest mt-1 flex items-baseline gap-1"
           title="Hörbuch"
         >
           <span aria-hidden="true">󰋋</span>
@@ -72,10 +73,12 @@ const authorsDisplay =
           <span>angehört</span>
         </span>
       )}
-    </span>
+    </div>
 
-    <a class="btn btn-sm btn-secondary float-right" href={"/book/" + id}>
-      Notizen lesen
-    </a>
+    <div class="card-actions justify-end">
+      <a class="btn btn-sm btn-secondary" href={"/book/" + id}>
+        Notizen lesen
+      </a>
+    </div>
   </div>
 </li>
