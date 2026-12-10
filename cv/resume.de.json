@@ -1,0 +1,236 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Konstantin Kovar",
+    "label": "Frontend-Entwickler",
+    "email": "mail@vomkonstant.in",
+    "url": "https://blog.vomkonstant.in",
+    "summary": "~~Leidenschaftlicher Frontend Engineer mit dem Ziel, die digitale Landschaft Komponente für Komponente zu revolutionieren. Mit unermüdlichem Einsatz für Innovation, Skalierbarkeit und nutzerzentrierte Exzellenz spezialisiere ich mich darauf, komplexe Geschäftsanforderungen in erstklassige, hochmoderne Web-Erlebnisse zu verwandeln, die...~~ Okay, stimmt alles, aber die kurze und knackige Wahrheit ist, dass ich es einfach liebe zu programmieren. Ich bin nach all den Jahren immer noch fasziniert, dass es überhaupt funktioniert, und für mich ist das alles einfach nur Magie. Dass ich durch Worte, die ich tippe, kleine Mini-Blitze kontrolliere, die Nachrichten rund um die Welt (oder in meinem Fall derzeit eher von Wien nach Dornbirn) tragen, halte ich nach wie vor für ein Wunder.",
+    "location": {
+      "postalCode": "1180",
+      "city": "Wien",
+      "countryCode": "AT"
+    },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "konstantin-kovar-5301494b",
+        "url": "https://www.linkedin.com/in/konstantin-kovar-5301494b/"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "willhaben",
+      "description": "Meistbesuchte österreichische Website",
+      "startDate": "2024-02",
+      "summary": "Diesmal als tatsächlicher Angestellter.",
+      "highlights": [
+        "Die Tailwind-CSS-Komponentenbibliothek geschrieben, die auf styled-components basierende Bibliothek gepflegt und Legacy-Styles auf Tailwind migriert",
+        "Erfahrung in einem dritten Tribe",
+        "**Riesige** Migration der Chat-Komponenten von externen Services zu internen Facsimiles",
+        "Teilnahme am Beginn der \"agentic\" Softwareentwicklung in einer Organisation, die Wert darauf legt, gut in dieses neue Zeitalter hineinzuwachsen"
+      ]
+    },
+    {
+      "name": "Seatti",
+      "description": "VC-finanziertes Startup in sehr frühem Stadium",
+      "startDate": "2022-07",
+      "endDate": "2023-08",
+      "highlights": [
+        "Involviert in die Entscheidungsfindung bei grundlegenden technischen Entscheidungen und Evaluierungen",
+        "Direkt an der Arbeit an den Herausforderungen eines wachsenden Produkts, Infrastruktur und Teams beteiligt",
+        "Tiefe Einblicke in die anderen Bereiche eines Startups (Marketing, Sales, Finance, Investor Relations)"
+      ]
+    },
+    {
+      "name": "willhaben",
+      "description": "Meistbesuchte österreichische Website",
+      "startDate": "2021-05",
+      "endDate": "2022-04",
+      "summary": "Formal als externer Entwickler, aber zu 100 % in das Unternehmen eingegliedert.",
+      "highlights": [
+        "Mehrmonatige Erfahrungen in zwei unterschiedlichen Tribes gesammelt",
+        "Wissen vertieft, aber auch verbreitert, teaminterne T-shaped Expertise",
+        "Kompletter agiler Workflow",
+        "Diverse interne disziplinübergreifende Weiterbildungen",
+        "Gelebte \"Technical Excellence\""
+      ]
+    },
+    {
+      "name": "Coding School & Academy Wörthersee",
+      "startDate": "2021-05",
+      "endDate": "2022-06",
+      "highlights": [
+        "Zweimal den berufsbegleitenden Crashkurs Webdevelopment vorbereitet und unterrichtet",
+        "Zweimal den HTML & CSS Basics Kurs für den Vollzeitstudiengang vorbereitet und unterrichtet",
+        "Diverse Projekt- und Abschlussarbeiten benotet",
+        "Abschlussprüfungen als Prüfer abgenommen"
+      ]
+    },
+    {
+      "name": "Web&Söhne",
+      "startDate": "2020-01",
+      "endDate": "2022-04",
+      "highlights": [
+        "Greenfield-Projekt mit UNIQA aufgesetzt und begonnen",
+        "Entwicklung interner Tools",
+        "Diverse kleine Projekte mit Bestandskunden, oft mit Legacy-Code"
+      ]
+    },
+    {
+      "name": "Freiberuflich",
+      "startDate": "2018-11",
+      "summary": "Webentwicklung und technische Beratung",
+      "highlights": [
+        "Technical Consulting für [Ada – Power Woman](https://adapowerwoman.at/)",
+        "Webdevelopment & Consulting für [sgreening](https://sgreening.io/)",
+        "WordPress-Entwicklung & Consulting für Porsche Wien Mitte"
+      ]
+    },
+    {
+      "name": "der brutkasten",
+      "position": "WordPress & Frontend Entwickler",
+      "startDate": "2018-04",
+      "endDate": "2018-11",
+      "highlights": [
+        "WordPress-Theme-Programmierung mit sehr altem Legacy-Code",
+        "Erstellung eines internen CRM",
+        "Content- und Businessstrategie aus technischer Perspektive"
+      ]
+    },
+    {
+      "name": "Bezirksämter 16 & 17, Stadt Wien",
+      "startDate": "2015-05",
+      "endDate": "2020-12",
+      "summary": "Verwaltungsstrafen und Gewerberecht",
+      "highlights": [
+        "Gewissenhaftes juristisches Arbeiten",
+        "Enge Zusammenarbeit mit Wirtschaftstreibenden in Funktion als Behörde",
+        "Einsatz in einer Vielzahl von Rechtsmaterien (u. a. GewO, NAG, LMSVG, AWEG, AuslBG)",
+        "Automatisierung eines Großteils meiner Arbeit"
+      ]
+    },
+    {
+      "name": "MA 35, Stadt Wien",
+      "description": "Einwanderungsverfahren",
+      "startDate": "2012-12",
+      "endDate": "2015-04",
+      "highlights": [
+        "Brisante politische und rechtliche Materie",
+        "Herausfordernder Kundenkontakt",
+        "Enormes Arbeitsvolumen"
+      ]
+    },
+    {
+      "name": "Praktika",
+      "startDate": "2008-06",
+      "endDate": "2012-12",
+      "highlights": [
+        "Vetoquinol",
+        "Hausverwaltung Rosenberger",
+        "Wiener Volkshochschulen",
+        "Erzdiözese Wien"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Prompt Dress",
+      "description": "Browsererweiterung, um AI-Prompts zu speichern und zu organisieren. Eingestellt.",
+      "url": "https://prompt-dress.com",
+      "startDate": "2023-08"
+    },
+    {
+      "name": "Amazing GPT",
+      "description": "Kuratierte Liste von \"Custom GPTs\". Eingestellt.",
+      "url": "https://amazing-gpt.com",
+      "startDate": "2023-08"
+    },
+    {
+      "name": "ClassNames Rainbow",
+      "description": "VS-Code-Extension zum leichteren Lesen von Atomic-CSS-Klassennamen. Eingestellt.",
+      "url": "https://marketplace.visualstudio.com/items?itemName=KonstantinKovar.classnames-rainbow"
+    },
+    {
+      "name": "Medien- und Designprojekte",
+      "startDate": "2008",
+      "endDate": "2018",
+      "highlights": [
+        "Logo- und Corporate Design für [sgreening](https://sgreening.io/) (mittlerweile gerebranded)",
+        "Umsetzung von Audio- und Videoprojekten für Radio Arabella",
+        "Mitarbeit an einem Marketingkonzept für Radio NRJ Österreich",
+        "Mitarbeit am TV-Sendungsformat \"Brennweite\" der FH Wien",
+        "Mitarbeit an Sendungen für Radio NJoy",
+        "Logo- und Corporate Design für lectureclips.com (nicht mehr aktiv)"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "FHWien der WKW",
+      "area": "Contentproduktion & digitales Medienmanagement",
+      "startDate": "2015-09",
+      "endDate": "2018-10",
+      "score": "Abschluss mit Auszeichnung"
+    },
+    {
+      "institution": "Universität Wien",
+      "area": "Katholische Theologie und Latein",
+      "studyType": "Lehramtsstudium",
+      "startDate": "2010-09",
+      "endDate": "2011-06"
+    },
+    {
+      "institution": "Wirtschaftsuniversität Wien",
+      "area": "Betriebswirtschaftslehre",
+      "startDate": "2009-09",
+      "endDate": "2010-06"
+    },
+    {
+      "institution": "Universität Wien",
+      "area": "Katholische Fachtheologie",
+      "startDate": "2008-09",
+      "endDate": "2009-06"
+    },
+    {
+      "institution": "Bundesgymnasium Wien XIX",
+      "area": "Humanistischer Zweig",
+      "studyType": "AHS-Matura",
+      "startDate": "2000-09",
+      "endDate": "2008-06"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Dienstprüfungskurs und Dienstprüfung (hauptsächlich öffentliches Recht)",
+      "issuer": "Magistrat der Stadt Wien",
+      "date": "2014-12"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Frontend",
+      "keywords": ["React", "Tailwind CSS", "styled-components"]
+    },
+    {
+      "name": "Testing",
+      "keywords": ["Playwright", "Selenium/Selenide", "Cypress", "Vitest"]
+    },
+    {
+      "name": "Zusammenarbeit & Tooling",
+      "keywords": ["GitLab", "GitHub", "Atlassian-Suite", "Agile Workflows"]
+    },
+    {
+      "name": "KI-gestützte Entwicklung",
+      "keywords": ["Coding Agents", "Claude Code"]
+    }
+  ],
+  "languages": [
+    { "language": "Deutsch", "fluency": "Muttersprache" },
+    { "language": "Englisch", "fluency": "Muttersprachliches Niveau" },
+    { "language": "Latein", "fluency": "Sehr hilfreich" },
+    { "language": "Altgriechisch", "fluency": "Noch viel hilfreicher" },
+    { "language": "Russisch", "fluency": "A2" }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
+  "basics": {
+    "name": "Konstantin Kovar",
+    "label": "Frontend Engineer",
+    "email": "mail@vomkonstant.in",
+    "url": "https://blog.vomkonstant.in",
+    "summary": "~~Passionate frontend engineer dedicated to revolutionizing the digital landscape one component at a time. With a relentless commitment to innovation, scalability, and user-centric excellence, I specialize in transforming complex business requirements into world-class, cutting-edge web experiences that...~~ I mean, yeah, that is all true, but the simple truth is that I just like building software. I'm baffled by the fact that it works at all and even after all these years I regard it as a manifestation of magic. That me typing words harnesses little lightning bolts carrying messages to the other side of the world (or in my current case, from Vienna to Dornbirn) is an ongoing miracle to me. In fact, I like building software so much, if I didn't get paid to do it, I would probably still do it all day every day.",
+    "location": {
+      "postalCode": "1180",
+      "city": "Vienna",
+      "countryCode": "AT"
+    },
+    "profiles": [
+      {
+        "network": "LinkedIn",
+        "username": "konstantin-kovar-5301494b",
+        "url": "https://www.linkedin.com/in/konstantin-kovar-5301494b/"
+      }
+    ]
+  },
+  "work": [
+    {
+      "name": "willhaben",
+      "description": "Austria's most visited website",
+      "startDate": "2024-02",
+      "summary": "This time as an actual employee.",
+      "highlights": [
+        "Wrote the Tailwind CSS component library, maintained the styled-components-based library and migrated legacy styles to Tailwind",
+        "Gained experience in a third tribe",
+        "**Huge** migration of the chat components from external services to internal facsimiles",
+        "Took part in the dawn of agentic software development at a company that nurtured the transition into this new age"
+      ]
+    },
+    {
+      "name": "Seatti",
+      "description": "Very early-stage, VC-funded startup",
+      "startDate": "2022-07",
+      "endDate": "2023-08",
+      "highlights": [
+        "Involved in underlying architectural and technical decisions and evaluations",
+        "Integral part of facing the challenges of scaling tech, product and team",
+        "Deep insights into other areas of developing a startup (marketing, sales, finance, investor relations)"
+      ]
+    },
+    {
+      "name": "willhaben",
+      "description": "Austria's most visited website",
+      "startDate": "2021-05",
+      "endDate": "2022-04",
+      "summary": "Formally an external developer, but fully integrated within the company.",
+      "highlights": [
+        "Gathered experience in two different tribes for multiple months each",
+        "Both deepened and broadened my knowledge, developing T-shaped expertise",
+        "Complete agile workflow",
+        "Various internal interdisciplinary trainings",
+        "Lived \"technical excellence\""
+      ]
+    },
+    {
+      "name": "Coding School & Academy Wörthersee",
+      "startDate": "2021-05",
+      "endDate": "2022-06",
+      "highlights": [
+        "Wrote, prepared and held the web development crash course for part-time students twice",
+        "Wrote, prepared and held the HTML & CSS course for full-time students twice",
+        "Graded various (final) projects",
+        "Examiner for the final exams"
+      ]
+    },
+    {
+      "name": "Web&Söhne",
+      "startDate": "2020-01",
+      "endDate": "2022-04",
+      "highlights": [
+        "Initialized and started a greenfield project with UNIQA",
+        "Development of internal tooling",
+        "Various small projects with existing customers, often with legacy code"
+      ]
+    },
+    {
+      "name": "Freelance",
+      "startDate": "2018-11",
+      "summary": "Web development and technical consulting",
+      "highlights": [
+        "Technical consulting for [Ada – Power Woman](https://adapowerwoman.at/)",
+        "Web development and consulting for [sgreening](https://sgreening.io/)",
+        "WordPress development and consulting for Porsche Wien Mitte"
+      ]
+    },
+    {
+      "name": "der brutkasten",
+      "position": "WordPress & Frontend Developer",
+      "startDate": "2018-04",
+      "endDate": "2018-11",
+      "highlights": [
+        "WordPress theme programming with very old legacy code",
+        "Built an internal CRM",
+        "Content and business strategy from a technical perspective"
+      ]
+    },
+    {
+      "name": "District Offices 16 & 17, City of Vienna",
+      "startDate": "2015-05",
+      "endDate": "2020-12",
+      "summary": "Administrative penalties and trade law",
+      "highlights": [
+        "Scrupulous legal work",
+        "Close cooperation with businesses as a governmental body",
+        "Applied a wide range of legal fields (trade, residence, food safety, employment of foreign nationals and more)",
+        "Automated most of my own work"
+      ]
+    },
+    {
+      "name": "MA 35, City of Vienna",
+      "description": "Immigration office",
+      "startDate": "2012-12",
+      "endDate": "2015-04",
+      "highlights": [
+        "Politically and legally controversial matter",
+        "Challenging handling of clients",
+        "Enormous workload"
+      ]
+    },
+    {
+      "name": "Internships",
+      "startDate": "2008-06",
+      "endDate": "2012-12",
+      "highlights": [
+        "Vetoquinol",
+        "Property management Rosenberger",
+        "Wiener Volkshochschulen",
+        "Archdiocese of Vienna"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Prompt Dress",
+      "description": "Browser extension to keep and organise AI prompts. Discontinued.",
+      "url": "https://prompt-dress.com",
+      "startDate": "2023-08"
+    },
+    {
+      "name": "Amazing GPT",
+      "description": "Curated list of custom GPTs. Discontinued.",
+      "url": "https://amazing-gpt.com",
+      "startDate": "2023-08"
+    },
+    {
+      "name": "ClassNames Rainbow",
+      "description": "VS Code extension for easier visual parsing of atomic CSS class names. Discontinued.",
+      "url": "https://marketplace.visualstudio.com/items?itemName=KonstantinKovar.classnames-rainbow"
+    },
+    {
+      "name": "Media & design projects",
+      "startDate": "2008",
+      "endDate": "2018",
+      "highlights": [
+        "Logo and corporate design for [sgreening](https://sgreening.io/) (since rebranded)",
+        "Audio and video production for Radio Arabella",
+        "Contributions to a marketing concept for Radio NRJ Austria",
+        "Contributions to the TV show \"Brennweite\" at FH Wien",
+        "Contributions to shows on Radio NJoy",
+        "Logo and corporate design for lectureclips.com (no longer active)"
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "FHWien der WKW – University of Applied Sciences for Management & Communication",
+      "area": "Content Production & Digital Media Management",
+      "startDate": "2015-09",
+      "endDate": "2018-10",
+      "score": "Graduated with honors"
+    },
+    {
+      "institution": "University of Vienna",
+      "area": "Catholic Theology and Latin",
+      "studyType": "Teacher training",
+      "startDate": "2010-09",
+      "endDate": "2011-06"
+    },
+    {
+      "institution": "Vienna University of Economics and Business",
+      "area": "Business Administration",
+      "startDate": "2009-09",
+      "endDate": "2010-06"
+    },
+    {
+      "institution": "University of Vienna",
+      "area": "Catholic Theology",
+      "startDate": "2008-09",
+      "endDate": "2009-06"
+    },
+    {
+      "institution": "Bundesgymnasium Wien XIX",
+      "area": "Humanistic track",
+      "studyType": "Matura (Austrian university entrance qualification)",
+      "startDate": "2000-09",
+      "endDate": "2008-06"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Civil service examination (mainly public law)",
+      "issuer": "City of Vienna",
+      "date": "2014-12"
+    }
+  ],
+  "skills": [
+    {
+      "name": "Frontend",
+      "keywords": ["React", "Tailwind CSS", "styled-components"]
+    },
+    {
+      "name": "Testing",
+      "keywords": ["Playwright", "Selenium/Selenide", "Cypress", "Vitest"]
+    },
+    {
+      "name": "Collaboration & tooling",
+      "keywords": ["GitLab", "GitHub", "Atlassian suite", "Agile workflows"]
+    },
+    {
+      "name": "AI-assisted development",
+      "keywords": ["Coding agents", "Claude Code"]
+    }
+  ],
+  "languages": [
+    { "language": "German", "fluency": "Native speaker" },
+    { "language": "English", "fluency": "Near-native" },
+    { "language": "Latin", "fluency": "Very helpful" },
+    { "language": "Ancient Greek", "fluency": "Even more helpful" },
+    { "language": "Russian", "fluency": "A2" }
+  ]
+}
