@@ -1,0 +1,91 @@
+---
+/**
+ * Decorative coffee-mug ring, as if a cup had been set down on the page.
+ *
+ * Absolutely positioned from the top of the article content (`.tufte-content`),
+ * so it lands beside the heading wherever the component appears in the post.
+ * Painted behind the text, ignored by pointer events and hidden from
+ * assistive tech.
+ */
+---
+
+<svg
+  class="coffee-stain"
+  viewBox="0 0 220 220"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <filter
+      id="coffee-stain-rough"
+      x="-15%"
+      y="-15%"
+      width="130%"
+      height="130%"
+    >
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035"
+        numOctaves="3"
+        seed="11"
+      />
+      <feDisplacementMap in="SourceGraphic" scale="10" />
+    </filter>
+  </defs>
+  <g filter="url(#coffee-stain-rough)" fill="none" stroke="currentColor">
+    <!-- Faint wash where the cup's base sat. -->
+    <circle
+      cx="110"
+      cy="110"
+      r="80"
+      fill="currentColor"
+      fill-opacity="0.07"
+      stroke="none"
+    />
+    <!-- Coffee-ring effect: pigment collects at the drying edge. -->
+    <circle
+      cx="110"
+      cy="110"
+      r="80"
+      stroke-width="4.5"
+      stroke-opacity="0.6"
+      stroke-dasharray="330 14 120 9 60"
+    />
+    <circle cx="110" cy="110" r="76" stroke-width="1.5" stroke-opacity="0.25" />
+    <!-- A second, fainter set-down, slightly off-centre. -->
+    <path
+      d="M 44 150 A 82 82 0 0 1 96 34"
+      stroke-width="2.5"
+      stroke-opacity="0.3"
+    />
+  </g>
+  <g fill="currentColor" fill-opacity="0.45">
+    <circle cx="198" cy="78" r="3.2" />
+    <circle cx="206" cy="90" r="1.6" />
+    <circle cx="30" cy="186" r="2.2" />
+  </g>
+</svg>
+
+<style>
+  .coffee-stain {
+    position: absolute;
+    /* Up beside the title, measured from the top of the content. */
+    top: -17rem;
+    left: 58%;
+    width: 15rem;
+    rotate: -14deg;
+    color: var(--color-caramel-500);
+    pointer-events: none;
+    /* Behind the text, above the article's frosted background. */
+    z-index: -1;
+  }
+
+  @media (max-width: 760px) {
+    .coffee-stain {
+      top: -9rem;
+      left: auto;
+      right: -2rem;
+      width: 10rem;
+    }
+  }
+</style>
