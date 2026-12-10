@@ -20,19 +20,19 @@ const authorsLine = [authorsText, releaseDate].filter(Boolean).join(", ");
 ---
 
 <div class="book-heading">
-  <tufte-h1
+  <h1
     class="text-pretty p-name"
     style=`view-transition-name: --header-${transitionName};`
     data-testid="heading-book"
   >
     {title}
-  </tufte-h1>
+  </h1>
   {subtitle && (
-    <tufte-subtitle
+    <p class="tufte-subtitle"
       style=`view-transition-name: --subheader-${transitionName};`
     >
       {subtitle}
-    </tufte-subtitle>
+    </p>
   )}
   {authorsLine && (
     <div

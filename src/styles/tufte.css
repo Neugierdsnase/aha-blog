@@ -1,0 +1,300 @@
+/*
+ * Tufte typography for articles (Article.astro, TufteContent.astro).
+ *
+ * Plain CSS on the semantic HTML that MDX and remark-gfm emit, so reader modes
+ * and assistive tech see ordinary paragraphs, headings, lists and footnotes.
+ * Everything lives in the `components` layer: it beats Tailwind's preflight
+ * and the base heading styles (layer `base`) regardless of specificity, while
+ * utilities still win.
+ */
+@layer components {
+  .tufte-article {
+    width: 87.5%;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-block: 5rem;
+    /* Opens the right-hand gutter the margin notes sit in. */
+    padding-left: 12.5%;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    color: var(--color-base-content);
+    /* Frosted glass: translucent enough for PageBackdrop's gradient to read
+       through, opaque enough to keep body text contrast as it shifts hue. */
+    background-color: color-mix(
+      in oklch,
+      var(--color-base-100) 85%,
+      transparent
+    );
+    border: 1px solid
+      color-mix(in oklch, var(--color-base-content) 10%, transparent);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .tufte-article {
+      background-color: var(--color-base-100);
+    }
+  }
+
+  .tufte-article a {
+    text-underline-offset: 0.1em;
+    text-decoration-thickness: 0.05em;
+  }
+
+  /* ── Headings (article title and content) ───────────────────────────── */
+
+  .tufte-article :is(h1, h2, h3) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1;
+    text-box-trim: none;
+  }
+
+  .tufte-article h1 {
+    margin-top: 4rem;
+    margin-bottom: min(2.5cqw, 1rem);
+    font-size: 3.2rem;
+  }
+
+  .tufte-article h2 {
+    margin-top: 2.1rem;
+    margin-bottom: 1.4rem;
+    font-size: 2.2rem;
+    font-style: italic;
+  }
+
+  .tufte-article h3 {
+    margin-top: 2rem;
+    margin-bottom: 1.4rem;
+    font-size: 1.7rem;
+    font-style: italic;
+  }
+
+  .tufte-subtitle {
+    margin-block: 1rem;
+    font-family: var(--font-galnoy);
+    font-size: 1.8rem;
+    font-style: italic;
+    line-height: 1;
+  }
+
+  /* ── Body text ──────────────────────────────────────────────────────── */
+
+  .tufte-content p {
+    margin-block: 1.4rem;
+    font-size: 1.4rem;
+    line-height: 2rem;
+  }
+
+  /* Sit tight against a preceding heading or container edge. */
+  .tufte-content p:first-child {
+    margin-top: 0;
+  }
+
+  /* The text column; the remaining width is the margin for notes. */
+  .tufte-content > p {
+    width: 55%;
+  }
+
+  .tufte-content :is(ul, ol) {
+    margin-block: 1rem;
+    padding-left: 1.5em;
+    font-size: 1.4rem;
+    line-height: 2rem;
+  }
+
+  .tufte-content > :is(ul, ol) {
+    width: 50%;
+  }
+
+  .tufte-content ul {
+    list-style: square;
+  }
+
+  .tufte-content ol {
+    list-style: upper-roman;
+  }
+
+  .tufte-content blockquote:not(.epigraph > *) {
+    margin: 2rem 1rem;
+    padding-left: 1rem;
+    font-size: 1.4rem;
+    /* A darker shade of the foreground (--color-base-content is latte-300). */
+    border-left: 2px solid var(--color-latte-600);
+
+    > :is(p, footer) {
+      width: 86%;
+    }
+
+    > footer {
+      font-size: 1.1rem;
+      text-align: right;
+    }
+  }
+
+  .epigraph {
+    margin-block: 5em;
+
+    blockquote {
+      margin-block: 3em;
+      font-size: 1.4rem;
+      font-style: italic;
+    }
+
+    blockquote > :is(p, footer) {
+      width: 55%;
+    }
+
+    footer {
+      font-size: 1.1rem;
+      font-style: normal;
+      text-align: right;
+    }
+
+    cite {
+      font-style: italic;
+    }
+  }
+
+  /* ── Footnotes ──────────────────────────────────────────────────────────
+     Rendered as the endnotes remark-gfm emits; the anchor-positioning block
+     below lifts them into the margin where the layout and browser allow. */
+
+  .tufte-content section[data-footnotes] {
+    width: 55%;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid
+      color-mix(in oklch, var(--color-base-content) 20%, transparent);
+    font-size: 1.1rem;
+    line-height: 1.3;
+
+    ol {
+      font-size: inherit;
+      line-height: inherit;
+      list-style: decimal;
+    }
+
+    p {
+      margin-block: 0.5rem;
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
+
+  /* The "Footnotes" label remark-gfm adds for screen readers. */
+  .tufte-content section[data-footnotes] > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 761px) {
+    @supports (anchor-name: --a) and (position-anchor: --a) {
+      /* Containing block for the notes, and the counters that number
+         sidenotes. Margin notes are unnumbered, so GFM's own numbering
+         (which counts them) would leave visible gaps; the real numbers stay
+         in the DOM for assistive tech, the counters are hidden from it. */
+      .tufte-content {
+        position: relative;
+        counter-reset: sidenote-ref sidenote;
+      }
+
+      .tufte-content section[data-footnotes] {
+        margin: 0;
+        padding: 0;
+        border: 0;
+
+        li {
+          position: absolute;
+          top: anchor(top);
+          /* tufte.css geometry: past the 55% column plus a 5.5% gutter. */
+          left: 60.5%;
+          width: 27.5%;
+          /* --note-shift is set by stack-notes.ts to resolve overlaps. */
+          margin-top: calc(0.3rem + var(--note-shift, 0px));
+          list-style: none;
+        }
+
+        p {
+          margin-block: 0 0.5rem;
+        }
+
+        li:not([id^="user-content-fn-mn-"]) {
+          counter-increment: sidenote;
+
+          > :first-child::before {
+            content: counter(sidenote) " " / "";
+            position: relative;
+            top: -0.5rem;
+            font-size: 1rem;
+          }
+        }
+      }
+
+      [data-footnote-ref]:not([href^="#user-content-fn-mn-"]) {
+        counter-increment: sidenote-ref;
+        /* Hide GFM's number visually; inline-block so the link still gets a
+           clickable, focusable box from its counter. */
+        display: inline-block;
+        font-size: 0;
+
+        &::after {
+          content: counter(sidenote-ref) / "";
+          font-size: 1.05rem;
+          line-height: 1;
+        }
+      }
+
+      /* Margin notes have no visible reference, and backlinks are redundant
+         next to the reference. Both stay reachable for keyboard and screen
+         reader users and reappear on keyboard focus. Kept in flow (not
+         absolutely positioned) so a margin note's reference still anchors it
+         to the top of its line. */
+      :is(
+        [data-footnote-ref][href^="#user-content-fn-mn-"],
+        [data-footnote-backref]
+      ):not(:focus-visible) {
+        display: inline-block;
+        width: 1px;
+        height: 1px;
+        margin-right: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        vertical-align: text-top;
+      }
+    }
+  }
+
+  @media (max-width: 760px) {
+    .tufte-article {
+      width: 84%;
+      padding-inline: 8%;
+    }
+
+    .epigraph blockquote > :is(p, footer) {
+      width: 100%;
+    }
+
+    .tufte-content > :is(p, section[data-footnotes]) {
+      width: 100%;
+    }
+
+    .tufte-content > :is(ul, ol) {
+      width: 90%;
+    }
+
+    .tufte-content blockquote:not(.epigraph > *) {
+      margin-left: 1.5em;
+      margin-right: 0;
+
+      > :is(p, footer) {
+        width: 90%;
+      }
+    }
+  }
+}

@@ -7,6 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test("cumulative visual regression", async ({ page }) => {
   await page.goto("/test-content/cumulative-test");
+  await page.evaluate(() => document.fonts.ready);
 
   // Webmentions island settles to empty once the blocked fetch aborts
   await expect(page.locator(".webmentions")).toHaveCount(0);

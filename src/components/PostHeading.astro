@@ -11,19 +11,19 @@ const transitionName = sanitizeViewTransitionName(title);
 ---
 
 <div class="post-heading">
-  <tufte-h1
+  <h1
     class="text-pretty p-name"
     style=`view-transition-name: --header-${transitionName};`
     data-testid="heading-post"
   >
     {title}
-  </tufte-h1>
+  </h1>
   {subtitle && (
-    <tufte-subtitle
+    <p class="tufte-subtitle"
       style=`view-transition-name: --subheader-${transitionName};`
     >
       {subtitle}
-    </tufte-subtitle>
+    </p>
   )}
 </div>
 

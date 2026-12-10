@@ -1,8 +1,10 @@
 ---
 /**
- * Wrapper component that transforms rendered markdown into Tufte web
- * components (footnotes → sidenotes/margin notes, and block elements →
- * `<tufte-*>`). The transformation itself lives in a pure, unit-tested module.
+ * Wrapper for rendered markdown in an article. The markup stays the semantic
+ * HTML that MDX/remark-gfm emits; Tufte typography comes from
+ * `src/styles/tufte.css`, scoped to `.tufte-content`. Footnotes are paired
+ * with their references (see `transform.ts`) so they render as sidenotes and
+ * margin notes in the margin, and as plain endnotes where that's unsupported.
  *
  * Usage:
  *   <TufteContent>
@@ -15,4 +17,10 @@ const html = await Astro.slots.render("default");
 const transformedHtml = transformTufteContent(html);
 ---
 
-<Fragment set:html={transformedHtml} />
+<div class="tufte-content" set:html={transformedHtml} />
+
+<script>
+  import { watchMarginNotes } from "../lib/tufte-content/stack-notes";
+
+  watchMarginNotes();
+</script>
