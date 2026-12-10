@@ -53,7 +53,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 </BaseLayout>
 
 <style>
-  @media not print and (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
       h1 {
         position: fixed;
@@ -64,4 +64,5 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         animation-range: exit;
       }
     }
+  }
 </style>
