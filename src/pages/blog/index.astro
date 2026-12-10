@@ -1,14 +1,115 @@
 ---
 import { getCollection } from "astro:content";
-import PostList from "../../components/PostList.astro";
-import { SITE_DESCRIPTION, SITE_TITLE } from "../../consts";
+import PostListItem from "../../components/list-item/PostListItem.astro";
+import TypewriterKeys from "../../components/TypewriterKeys.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const title = "Jüngst geschrieben";
 
 const posts = (await getCollection("blog"))
   .filter(({ data }) => !data.draft)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
-<BaseLayout lang="de" title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <PostList posts={posts} basePath="/blog/" heading="Jüngst geschrieben" />
+<BaseLayout
+  lang="de"
+  title={title}
+  description="Die Texte, die ich zuletzt geschrieben habe."
+>
+  <div
+    id="hero"
+    class="relative w-full overflow-clip h-[44svh] max-w-screen"
+  >
+    <div id="typewriter" class="absolute inset-x-0 bottom-0 mx-auto">
+      <img src="/img/typewriter.svg" alt="" class="absolute inset-0 size-full z-10" />
+      <TypewriterKeys text="Oida wos?" class="absolute inset-0 size-full z-10" />
+      <div id="paper-slot" class="absolute grid place-items-center">
+        <div id="paper" class="z-15 grid place-items-center">
+          <h1 class="text-base-200 text-center text-balance">{title}</h1>
+        </div>
+      </div>
+      <img
+        src="/img/typewriter-carriage.svg"
+        alt=""
+        class="absolute inset-0 size-full z-20"
+      />
+    </div>
+  </div>
+  <div class="relative w-full z-20 h-22 bottom-0 bg-base-100"></div>
+
+  <ul
+    class="h-feed content-container grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pb-12"
+  >
+    {posts.map((post) => (
+      <PostListItem {...post} />
+    ))}
+  </ul>
 </BaseLayout>
+
+<style>
+  /* Coordinates below are in the viewBox (161.25 × 144) shared by
+     typewriter.svg, its keys and its overlay typewriter-carriage.svg. The
+     paper is inserted at x 26.71–133.84 from y 0.82, runs under the carriage
+     and disappears into the body at y 59.1; the carriage starts at y 44. */
+  #typewriter {
+    /* keep clear of the nav */
+    --typewriter-height: min(22.5rem, 44svh - 6rem, 95vw * 144 / 161.25);
+    --paper-height: calc(var(--typewriter-height) * 58.28 / 144);
+    /* Type until the top row of keys (y 89) reaches the top of the viewport:
+       the typewriter sits at the bottom of the 44svh hero, so that is its top
+       plus 89/144 of its height. The nav is still transparent then; it only
+       turns opaque at the end of the hero. */
+    --typing-distance: calc(44svh - var(--typewriter-height) * 55 / 144);
+    height: var(--typewriter-height);
+    width: calc(var(--typewriter-height) * 161.25 / 144);
+    container-type: inline-size;
+  }
+
+  /* Places the paper; also its static position once it is fixed. */
+  #paper-slot {
+    left: calc(26.71 / 161.25 * 100%);
+    width: calc(107.13 / 161.25 * 100%);
+    top: calc(0.82 / 144 * 100%);
+    height: var(--paper-height);
+  }
+
+  #paper {
+    width: calc(107.13 / 161.25 * 100cqw);
+    height: var(--paper-height);
+    /* centres the heading on the part above the carriage */
+    padding-bottom: calc(var(--typewriter-height) * 15.1 / 144);
+    background: var(--color-latte-50);
+    border: calc(0.48 / 161.25 * 100cqw) solid var(--color-latte-100);
+    border-bottom: none;
+  }
+
+  h1 {
+    padding-inline: 4cqw;
+    font-size: 10cqw;
+    line-height: 1.1;
+  }
+
+  /* The paper stays put while the typewriter scrolls on; whatever has passed
+     into the body is clipped, so it looks fed into the machine. */
+  @keyframes feed-paper {
+    from {
+      clip-path: inset(0 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      #paper {
+        position: fixed;
+        animation-name: feed-paper;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(root);
+        animation-range: 0 var(--paper-height);
+      }
+    }
+  }
+</style>
