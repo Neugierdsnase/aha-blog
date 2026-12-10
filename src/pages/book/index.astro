@@ -27,7 +27,9 @@ const books = (await getCollection("book"))
   </div>
   <div class="relative w-full z-20 h-22 bottom-0 bg-base-100"></div>
 
-  <ul class="p-4 desktop:p-0 grid grid-cols-1 gap-8">
+  <ul
+    class="content-container grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pb-12"
+  >
     {books.map((book) => (
       <BookListItem {...book} />
     ))}
