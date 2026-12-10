@@ -25,8 +25,6 @@
       var(--color-base-100) 85%,
       transparent
     );
-    border: 1px solid
-      color-mix(in oklch, var(--color-base-content) 10%, transparent);
     backdrop-filter: blur(20px) saturate(160%);
   }
 
@@ -79,6 +77,11 @@
   }
 
   /* ── Body text ──────────────────────────────────────────────────────── */
+
+  /* Containing block for margin notes and decorations placed in the content. */
+  .tufte-content {
+    position: relative;
+  }
 
   .tufte-content p {
     margin-block: 1.4rem;
@@ -194,12 +197,11 @@
 
   @media (min-width: 761px) {
     @supports (anchor-name: --a) and (position-anchor: --a) {
-      /* Containing block for the notes, and the counters that number
-         sidenotes. Margin notes are unnumbered, so GFM's own numbering
-         (which counts them) would leave visible gaps; the real numbers stay
-         in the DOM for assistive tech, the counters are hidden from it. */
+      /* Counters that number sidenotes. Margin notes are unnumbered, so GFM's
+         own numbering (which counts them) would leave visible gaps; the real
+         numbers stay in the DOM for assistive tech, the counters are hidden
+         from it. */
       .tufte-content {
-        position: relative;
         counter-reset: sidenote-ref sidenote;
       }
 
