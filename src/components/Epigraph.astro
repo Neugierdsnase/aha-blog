@@ -7,9 +7,9 @@ interface Props {
 const { quote, footer } = Astro.props;
 ---
 
-<tufte-epigraph>
+<div class="epigraph">
   <blockquote>
     <p set:html={quote} />
     <footer set:html={footer} />
   </blockquote>
-</tufte-epigraph>
+</div>

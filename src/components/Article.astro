@@ -24,7 +24,7 @@ const {
 } = Astro.props;
 ---
 
-<tufte-article data-testid="article-container" class="h-entry">
+<article data-testid="article-container" class="tufte-article h-entry">
   <section>
     <slot name="heading" />
 
@@ -56,9 +56,4 @@ const {
 
     {url && <Webmentions url={url} client:idle />}
   </section>
-</tufte-article>
-
-<script>
-  // Register the Tufte web components (inlined at src/lib/tufte-components)
-  import "../lib/tufte-components";
-</script>
+</article>

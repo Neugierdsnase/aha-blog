@@ -5,37 +5,55 @@ test.beforeEach(async ({ page }) => {
   await page.route("https://webmention.io/**", (route) => route.abort());
 });
 
-test("GFM footnotes are transformed to tufte-sidenote components", async ({
+test("footnotes keep their GFM markup and stack in the margin", async ({
   page,
 }) => {
   await page.goto("/test-content/sidenotes-test");
 
-  // Wait for the Tufte web components to be defined
-  await page.waitForFunction(
-    () => customElements.get("tufte-sidenote") !== undefined,
-  );
+  // The markup stays plain GFM footnotes: refs plus a footnotes section.
+  const notes = page.locator("section[data-footnotes] li");
+  expect(await notes.count()).toBeGreaterThan(5);
+  await expect(page.locator("[data-footnote-ref]").first()).toBeVisible();
+  await expect(page.locator(".tufte-content > p").first()).toBeVisible();
 
-  // Transformation should create tufte-sidenote elements
-  const sidenotes = page.locator("tufte-sidenote");
-  await expect(sidenotes.first()).toBeAttached();
+  const column = await page.locator(".tufte-content > p").first().boundingBox();
+  if (!column) throw new Error("text column has no layout box");
 
-  // Should have multiple sidenotes (the test page has ~10 footnotes)
-  const count = await sidenotes.count();
-  expect(count).toBeGreaterThan(5);
+  // Each note sits right of the text column, below the previous note. The
+  // fixture's "close/closer/closest" references share a line, so this fails
+  // unless stack-notes.ts pushes the notes apart.
+  await expect
+    .poll(() =>
+      notes.evaluateAll((els, columnRight) => {
+        const boxes = els.map((el) => el.getBoundingClientRect());
+        return boxes.flatMap((box, i) => [
+          ...(box.left <= columnRight ? [`note ${i} is not in the margin`] : []),
+          ...(i > 0 && box.top < boxes[i - 1].bottom
+            ? [`note ${i} overlaps note ${i - 1}`]
+            : []),
+        ]);
+      }, column.x + column.width),
+    )
+    .toEqual([]);
+});
 
-  // Original GFM footnote markup should be removed
-  await expect(page.locator("section.footnotes")).toHaveCount(0);
-  await expect(
-    page.locator('sup:has(a[href^="#user-content-fn-"])'),
-  ).toHaveCount(0);
+test("footnotes fall back to endnotes on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 900 });
+  await page.goto("/test-content/sidenotes-test");
+
+  const notes = page.locator("section[data-footnotes] li");
+  await expect(notes.first()).toHaveCSS("position", "static");
+  // Endnotes follow the text instead of floating beside it.
+  const [lastParagraph, firstNote] = await Promise.all([
+    page.locator(".tufte-content > p").last().boundingBox(),
+    notes.first().boundingBox(),
+  ]);
+  expect(firstNote?.y).toBeGreaterThan(lastParagraph?.y ?? Infinity);
 });
 
 test("sidenotes visual regression", async ({ page }) => {
   await page.goto("/test-content/sidenotes-test");
-
-  // Wait for tufte-sidenote elements to be present
-  await expect(page.locator("tufte-sidenote").first()).toBeAttached();
-  await expect(page.locator("section.footnotes")).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
 
   // Webmentions island settles to empty once the blocked fetch aborts
   await expect(page.locator(".webmentions")).toHaveCount(0);

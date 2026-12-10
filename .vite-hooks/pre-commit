@@ -1,7 +1,7 @@
 FILES=$(git diff --cached --name-only --diff-filter=ACMR)
 
 if ! printf '%s\n' "$FILES" | grep -qE \
-  '^(src/lib/tufte-components/|src/lib/tufte-content/|src/components/(Article|TufteContent)\.astro|src/layouts/ArticleLayout\.astro|e2e/|playwright\.config\.ts)'
+  '^(src/lib/tufte-content/|src/styles/tufte\.css|src/components/(Article|TufteContent|Epigraph|PostHeading|BookHeading)\.astro|src/layouts/ArticleLayout\.astro|e2e/|playwright\.config\.ts)'
 then
   exit 0
 fi

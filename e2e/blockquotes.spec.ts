@@ -8,9 +8,7 @@ test.beforeEach(async ({ page }) => {
 test("blockquotes visual regression", async ({ page }) => {
   await page.goto("/test-content/blockquote-test");
 
-  // Wait for tufte-sidenote elements to be present
-  await expect(page.locator("tufte-sidenote").first()).toBeAttached();
-  await expect(page.locator("section.footnotes")).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
 
   // Webmentions island settles to empty once the blocked fetch aborts
   await expect(page.locator(".webmentions")).toHaveCount(0);

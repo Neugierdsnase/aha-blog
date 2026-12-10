@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./tufte.css";
 @plugin "daisyui" {
   themes: false;
 }
@@ -453,34 +454,4 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
-}
-
-/* ── Tufte web components ──────────────────────────────────────────────────
-   Theme wiring + FOUC guard for the inlined Tufte components (src/lib/
-   tufte-components). Moved here from the now-deleted tufte-prose.css.
-   Autonomous elements are hidden until upgraded to avoid a flash of unstyled
-   content. */
-tufte-article:not(:defined),
-tufte-h1:not(:defined),
-tufte-h2:not(:defined),
-tufte-h3:not(:defined),
-tufte-subtitle:not(:defined),
-tufte-section:not(:defined),
-tufte-paragraph:not(:defined),
-tufte-blockquote:not(:defined),
-tufte-ul:not(:defined),
-tufte-ol:not(:defined),
-tufte-sidenote:not(:defined),
-tufte-marginnote:not(:defined),
-tufte-epigraph:not(:defined),
-tufte-figure:not(:defined),
-tufte-newthought:not(:defined) {
-  visibility: hidden;
-}
-
-tufte-article {
-  --tufte-text-color: var(--color-base-content);
-  --tufte-background-color: var(--color-base-100);
-  --tufte-font-family: var(--font-serif);
-  --tufte-blockquote-border-color: var(--color-neutral);
 }

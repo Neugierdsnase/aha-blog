@@ -36,22 +36,31 @@ Run /simplify before presenting code to the user.
 
 ### Key Components
 
-- `TufteContent.astro` - Wraps markdown content, transforms GFM footnotes to
-  tufte-css web components
-- `Article.astro` - Article layout with tufte-css `<tufte-article>` wrapper
-- `Epigraph.astro`, `Figure.astro`, `NewThought.astro` - Tufte typography
-  components
+- `TufteContent.astro` - Wraps rendered markdown in `.tufte-content`, pairs GFM
+  footnotes with their references for margin placement
+- `Article.astro` - Article layout, a native `<article class="tufte-article">`
+- `Epigraph.astro`, `PostHeading.astro`, `BookHeading.astro` - Tufte title and
+  epigraph markup
 
 ### Styling
 
 - Tailwind CSS 4 for utility styles
-- `tufte-prose.css` - Tufte typography overrides using CSS custom properties
-- tufte-css web components (`tufte-sidenote`, `tufte-marginnote`,
-  `tufte-epigraph`)
+- `src/styles/tufte.css` - Tufte typography as plain CSS in
+  `@layer components`, applied to the unmodified semantic HTML (no custom
+  elements or shadow DOM, so reader modes and screen readers see normal
+  markup)
 
 ### Footnotes/Sidenotes
 
-GFM footnotes in markdown are automatically transformed to `<tufte-sidenote>`
-elements by `TufteContent.astro`. Use `[^note]` syntax for sidenotes or an `mn-`
-prefixed id (`[^mn-note]`) for margin notes (no number). The transform lives in
-`src/lib/tufte-content/transform.ts` (unit-tested via `npm test`).
+GFM footnotes stay standard footnotes in the HTML (`<sup>` refs plus the
+`<section data-footnotes>` list). Use `[^note]` syntax for sidenotes or an `mn-`
+prefixed id (`[^mn-note]`) for margin notes (no number). On wide screens in
+browsers with CSS anchor positioning, `tufte.css` places each note in the
+margin next to its reference; elsewhere they render as endnotes.
+
+- `src/lib/tufte-content/transform.ts` adds the `anchor-name` /
+  `position-anchor` pair linking each reference to its note.
+- `src/lib/tufte-content/stack-notes.ts` pushes overlapping margin notes apart
+  at runtime.
+
+Both are unit-tested via `npm test`.
