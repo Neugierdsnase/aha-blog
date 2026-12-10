@@ -59,7 +59,7 @@ const authorsDisplay =
       {rating != null && (
         <>
           <span class="mx-1 text-secondary">󰣏</span>
-          <span class="font-datatype">{`{p:${rating * 10}}`}</span>
+          <span title={`Bewertung: ${rating}/10`}>󰓎 {rating}</span>
         </>
       )}
       {isAudiobook && (
