@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tufte.css";
+@import "./star-burst.css";
 @plugin "daisyui" {
   themes: false;
 }

@@ -1,0 +1,115 @@
+/*
+ * Stars that spring out of a point, twinkle and flicker away: the sparkle of
+ * the book ratings and of the landing page tagline. A component places each
+ * `.burst-star`, gives it its index `--i` and the `--closed` and `--open`
+ * transforms it travels between; adding `is-bursting` to an ancestor plays
+ * the burst once.
+ */
+:root {
+  /* Spring with ~16% overshoot, see https://developer.chrome.com/docs/css-ui/css-linear-easing-function */
+  --burst-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141,
+    0.281 6.7%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.077,
+    1.121,
+    1.149 24.3%,
+    1.159,
+    1.163,
+    1.161,
+    1.154 29.9%,
+    1.129 32.8%,
+    1.051 39.6%,
+    1.017 43.1%,
+    0.991,
+    0.977 51%,
+    0.974 53.8%,
+    0.975 57.1%,
+    0.997 69.8%,
+    1.003 76.9%,
+    1
+  );
+  --burst-out: 700ms;
+  --burst-hold: 600ms;
+  --burst-fade: 600ms;
+  --burst-stagger: 40ms;
+}
+
+@layer components {
+  .burst-star {
+    position: absolute;
+    translate: -50% -50%;
+    line-height: 1;
+    opacity: 0;
+    transform: var(--closed);
+
+    &::after {
+      content: "\F04CE";
+      display: block;
+      color: var(--color-primary);
+      text-shadow: 0 0 0.4em currentColor;
+    }
+
+    &:nth-child(odd)::after {
+      color: var(--color-warning);
+    }
+  }
+
+  .is-bursting .burst-star {
+    --delay: calc(var(--i) * var(--burst-stagger));
+
+    animation: burst-out var(--burst-out) var(--burst-spring) var(--delay) both;
+
+    &::after {
+      animation:
+        twinkle calc(var(--burst-hold) / 2) ease-in-out
+          calc(var(--delay) + var(--burst-out)) 2 alternate,
+        twinkle-out var(--burst-fade) ease-in
+          calc(var(--delay) + var(--burst-out) + var(--burst-hold)) forwards;
+    }
+  }
+}
+
+@keyframes burst-out {
+  from {
+    opacity: 0;
+    transform: var(--closed);
+  }
+  to {
+    opacity: 1;
+    transform: var(--open);
+  }
+}
+
+/* Stars stay put and flicker away instead of springing back */
+@keyframes twinkle-out {
+  25% {
+    opacity: 0.3;
+    scale: 1.08;
+    filter: brightness(1.6);
+  }
+  45% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.2;
+    filter: brightness(1.6);
+  }
+  to {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@keyframes twinkle {
+  to {
+    scale: 1.08;
+    rotate: 18deg;
+    filter: brightness(1.3);
+  }
+}
