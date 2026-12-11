@@ -1,0 +1,318 @@
+---
+type SkillPoint = {
+  name: string;
+  /** 0 = SRE and server … 100 = HTML and CSS in the browser. */
+  stack: number;
+  /** 0–100, shown only as one of three bands. */
+  proficiency: number;
+};
+
+interface Props {
+  points: SkillPoint[];
+  labels: {
+    /** Lowest band first. */
+    bands: readonly [string, string, string];
+    /** Ends of the stack axis. */
+    server: string;
+    browser: string;
+  };
+}
+
+const { points, labels } = Astro.props;
+
+/*
+ * Label sides are picked at build time against the narrowest plot the
+ * scatter layout allows (see the container query). A wider plot only moves
+ * points further apart horizontally, so labels that fit there fit everywhere.
+ */
+/* The vertical inset fits a label above the top row and below the bottom one. */
+const PLOT = { width: 640, height: 320, insetX: 8, insetY: 24 };
+/** `spacing` keeps neighbouring labels from reading as one. */
+const LABEL = { charWidth: 7, height: 16, gap: 8, spacing: 8 };
+const DOT = 10;
+/** Label offset from its dot, in label widths and heights plus a gap. */
+const SIDES = {
+  right: { x: [0, 1], y: [-0.5, 0] },
+  left: { x: [-1, -1], y: [-0.5, 0] },
+  above: { x: [-0.5, 0], y: [-1, -1] },
+  below: { x: [-0.5, 0], y: [0, 1] },
+  "below-end": { x: [-1, 0], y: [0, 1] },
+  "above-end": { x: [-1, 0], y: [-1, -1] },
+  "below-start": { x: [0, 0], y: [0, 1] },
+  "above-start": { x: [0, 0], y: [-1, -1] },
+} as const;
+type Side = keyof typeof SIDES;
+/** Tried in key order; the first label that fits wins. */
+const SIDE_ORDER = Object.keys(SIDES) as Side[];
+type Box = { left: number; top: number; right: number; bottom: number };
+
+const box = (left: number, top: number, width: number, height: number): Box => ({
+  left,
+  top,
+  right: left + width,
+  bottom: top + height,
+});
+const overlaps = (a: Box, b: Box, spacing = 0) =>
+  a.left < b.right + spacing && b.left < a.right + spacing && a.top < b.bottom && b.top < a.bottom;
+const inPlot = (b: Box) =>
+  b.left >= 0 && b.top >= 0 && b.right <= PLOT.width && b.bottom <= PLOT.height;
+
+function labelBox({ x, y }: { x: number; y: number }, side: Side, width: number): Box {
+  const { height, gap } = LABEL;
+  const offset = SIDES[side];
+  const left = x + offset.x[0] * width + offset.x[1] * gap;
+  const top = y + offset.y[0] * height + offset.y[1] * gap;
+  return box(left, top, width, height);
+}
+
+const sorted = points.toSorted((a, b) => a.stack - b.stack);
+const pixels = sorted.map(({ stack, proficiency }) => ({
+  x: PLOT.insetX + (stack / 100) * (PLOT.width - 2 * PLOT.insetX),
+  y: PLOT.insetY + (1 - proficiency / 100) * (PLOT.height - 2 * PLOT.insetY),
+}));
+const widths = sorted.map(({ name }) => name.length * LABEL.charWidth);
+const dots = pixels.map(({ x, y }) => box(x - DOT / 2, y - DOT / 2, DOT, DOT));
+const placed: Box[] = [];
+const fitting = (index: number) =>
+  SIDE_ORDER.filter((side) => {
+    const label = labelBox(pixels[index], side, widths[index]);
+    return (
+      inPlot(label) &&
+      !dots.some((dot) => overlaps(label, dot)) &&
+      !placed.some((other) => overlaps(label, other, LABEL.spacing))
+    );
+  });
+
+// Most constrained label first, so crowded points get the scarce free spots.
+const sides: Side[] = [];
+const open = new Set(sorted.keys());
+while (open.size > 0) {
+  const [index, options] = [...open]
+    .map((candidate) => [candidate, fitting(candidate)] as const)
+    .reduce((best, next) => (next[1].length < best[1].length ? next : best));
+  sides[index] = options[0] ?? "right";
+  placed.push(labelBox(pixels[index], sides[index], widths[index]));
+  open.delete(index);
+}
+
+const band = (proficiency: number) =>
+  labels.bands[Math.min(2, Math.floor((proficiency * 3) / 100))];
+---
+
+<figure class="cv-skill-map">
+  <div class="cv-skill-map-chart">
+    <ol class="cv-skill-map-bands" aria-hidden="true">
+      {labels.bands.map((text) => <li>{text}</li>)}
+    </ol>
+    <p class="cv-skill-map-server">{labels.server}</p>
+    <ol class="cv-skill-map-points">
+      {sorted.map(({ name, stack, proficiency }, index) => (
+        <li data-side={sides[index]} style={`--x: ${stack / 100}; --y: ${proficiency / 100}`}>
+          <span class="cv-skill-map-dot" aria-hidden="true" />
+          <span class="cv-skill-map-name">{name}</span>
+          <span class="sr-only">: {band(proficiency)}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="cv-skill-map-browser">{labels.browser}</p>
+  </div>
+</figure>
+
+<style>
+  .cv-skill-map {
+    container-type: inline-size;
+  }
+
+  /* Narrow: rows run from server to browser, proficiency runs left to right. */
+  .cv-skill-map-chart {
+    --dot: 10px;
+    --inset-x: 8px;
+    --inset-y: 24px;
+    --band-stops:
+      transparent 33.33%,
+      color-mix(in oklch, var(--color-base-content) 6%, transparent) 33.33% 66.67%,
+      transparent 66.67%;
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    grid-template-areas:
+      ".       bands"
+      "server  server"
+      "points  points"
+      "browser browser";
+    gap: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .cv-skill-map-bands {
+    grid-area: bands;
+    display: flex;
+    font-size: 0.75rem;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    color: var(--color-foreground-subtle);
+
+    li {
+      /* Equal thirds, aligned with the bands, however long the labels are. */
+      flex: 1 1 0;
+      min-width: 0;
+      text-align: center;
+    }
+  }
+
+  .cv-skill-map-server,
+  .cv-skill-map-browser {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--color-foreground-subtle);
+  }
+
+  .cv-skill-map-server {
+    grid-area: server;
+  }
+
+  .cv-skill-map-browser {
+    grid-area: browser;
+  }
+
+  .cv-skill-map-points {
+    grid-area: points;
+    display: grid;
+    grid-template-columns: subgrid;
+
+    li {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      align-items: center;
+      padding-block: 0.15rem;
+    }
+
+    li::after {
+      content: "";
+      grid-area: 1 / 2;
+      height: 1.1rem;
+      /* A hairline across the full scale, the middle band shaded. */
+      background:
+        linear-gradient(var(--color-base-300), var(--color-base-300)) center / 100% 1px no-repeat,
+        linear-gradient(to right, var(--band-stops));
+    }
+  }
+
+  .cv-skill-map-name {
+    grid-area: 1 / 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cv-skill-map-dot {
+    grid-area: 1 / 2;
+    z-index: 1;
+    width: var(--dot);
+    height: var(--dot);
+    margin-left: calc(var(--y) * (100% - var(--dot)));
+    border-radius: 50%;
+    background: var(--color-primary);
+  }
+
+  /* Wide: a real scatter plot. 48rem leaves the plot at least 640px wide. */
+  @container (width >= 48rem) {
+    .cv-skill-map-chart {
+      grid-template-columns: 7rem minmax(0, 1fr);
+      grid-template-areas:
+        "bands points"
+        ".     axis";
+    }
+
+    .cv-skill-map-bands {
+      flex-direction: column-reverse;
+
+      li {
+        display: grid;
+        place-items: center end;
+      }
+    }
+
+    .cv-skill-map-server,
+    .cv-skill-map-browser {
+      grid-area: axis;
+    }
+
+    .cv-skill-map-server::before {
+      content: "← " / "";
+    }
+
+    .cv-skill-map-browser {
+      justify-self: end;
+
+      &::after {
+        content: " →" / "";
+      }
+    }
+
+    .cv-skill-map-points {
+      display: block;
+      position: relative;
+      height: 20rem;
+      border-left: 1px solid var(--color-base-300);
+      border-bottom: 1px solid var(--color-base-300);
+      background: linear-gradient(to top, var(--band-stops));
+
+      li {
+        position: absolute;
+        left: calc(var(--inset-x) + var(--x) * (100% - 2 * var(--inset-x)));
+        top: calc(var(--inset-y) + (1 - var(--y)) * (100% - 2 * var(--inset-y)));
+        display: block;
+        padding: 0;
+      }
+
+      li::after {
+        content: none;
+      }
+    }
+
+    .cv-skill-map-dot {
+      position: absolute;
+      translate: -50% -50%;
+      margin: 0;
+    }
+
+    .cv-skill-map-name {
+      position: absolute;
+      overflow: visible;
+      font-size: 0.8rem;
+      line-height: 1rem;
+    }
+
+    [data-side="right"] .cv-skill-map-name {
+      left: 0.5rem;
+      top: -0.5rem;
+    }
+
+    [data-side="left"] .cv-skill-map-name {
+      right: 0.5rem;
+      top: -0.5rem;
+    }
+
+    [data-side^="above"] .cv-skill-map-name {
+      bottom: 0.5rem;
+    }
+
+    [data-side^="below"] .cv-skill-map-name {
+      top: 0.5rem;
+    }
+
+    :is([data-side="above"], [data-side="below"]) .cv-skill-map-name {
+      left: 0;
+      translate: -50%;
+    }
+
+    [data-side$="-start"] .cv-skill-map-name {
+      left: 0;
+    }
+
+    [data-side$="-end"] .cv-skill-map-name {
+      right: 0;
+    }
+  }
+</style>

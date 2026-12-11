@@ -241,6 +241,25 @@
       "keywords": ["Coding agents", "Claude Code"]
     }
   ],
+  "skillMap": [
+    { "name": "Linux & shell", "stack": 5, "proficiency": 45 },
+    { "name": "Kubernetes", "stack": 8, "proficiency": 2 },
+    { "name": "Docker", "stack": 10, "proficiency": 35 },
+    { "name": "CI/CD (GitLab)", "stack": 15, "proficiency": 55 },
+    { "name": "SQL", "stack": 20, "proficiency": 22 },
+    { "name": "PHP / WordPress", "stack": 25, "proficiency": 15 },
+    { "name": "Node.js", "stack": 30, "proficiency": 60 },
+    { "name": "REST APIs", "stack": 38, "proficiency": 70 },
+    { "name": "Next.js", "stack": 54, "proficiency": 70 },
+    { "name": "TypeScript", "stack": 58, "proficiency": 85 },
+    { "name": "Playwright", "stack": 62, "proficiency": 80 },
+    { "name": "React", "stack": 70, "proficiency": 90 },
+    { "name": "styled-components", "stack": 85, "proficiency": 80 },
+    { "name": "Tailwind CSS", "stack": 90, "proficiency": 95 },
+    { "name": "CSS", "stack": 95, "proficiency": 95 },
+    { "name": "Accessibility", "stack": 98, "proficiency": 70 },
+    { "name": "HTML", "stack": 100, "proficiency": 95 }
+  ],
   "languages": [
     { "language": "German", "fluency": "Native speaker" },
     { "language": "English", "fluency": "Near-native" },

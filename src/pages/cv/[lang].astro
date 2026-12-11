@@ -1,6 +1,7 @@
 ---
 import { markdownToHtml } from "satteri";
 import CvEntry, { type CvEntryData } from "../../components/CvEntry.astro";
+import CvSkillMap from "../../components/CvSkillMap.astro";
 import CvTimeline, { type TimelineEntry } from "../../components/CvTimeline.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import de from "../../../cv/resume.de.json";
@@ -29,6 +30,12 @@ const LABELS = {
     education: "Education",
     certificates: "Certificates",
     skills: "Skills",
+    skillMap: {
+      title: "Skill map",
+      bands: ["Basic knowledge", "Solid", "Expert"] as const,
+      server: "SRE & server",
+      browser: "HTML & CSS in the browser",
+    },
     languages: "Languages",
     present: "present",
     legend: { work: "Work", education: "Education" },
@@ -44,6 +51,13 @@ const LABELS = {
     education: "Ausbildung",
     certificates: "Zertifikate",
     skills: "Kenntnisse",
+    skillMap: {
+      title: "Kompetenzkarte",
+      // The soft hyphen lets the label break in the narrow layout's band header.
+      bands: ["Grund\u00ADkenntnisse", "Solide", "Expertise"] as const,
+      server: "SRE & Server",
+      browser: "HTML & CSS im Browser",
+    },
     languages: "Sprachen",
     present: "heute",
     legend: { work: "Beruf", education: "Ausbildung" },
@@ -201,6 +215,11 @@ const contacts = [
           </div>
         ))}
       </dl>
+    </section>
+
+    <section class="tile cv-skill-map-tile">
+      <h2>{t.skillMap.title}</h2>
+      <CvSkillMap points={resume.skillMap} labels={t.skillMap} />
     </section>
 
     <section class="cv-experience">
@@ -402,6 +421,7 @@ const contacts = [
     }
 
     .cv-timeline-tile,
+    .cv-skill-map-tile,
     .cv-experience {
       grid-column: 1 / -1;
     }
