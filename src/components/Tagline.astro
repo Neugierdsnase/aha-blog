@@ -1,0 +1,148 @@
+---
+/**
+ * The masthead's subtitle. While the masthead is pinned, the content scrolls
+ * up over it; once the content's top edge reaches the tagline, the tagline
+ * bursts upwards into stars and stays gone.
+ */
+interface Props {
+  parts: string[];
+  /** Id of the element the content follows: its bottom edge is the content's top. */
+  stage: string;
+}
+
+const { parts, stage } = Astro.props;
+const STAR_COUNT = 16;
+---
+
+<p class="tagline text-xxs uppercase tracking-[0.25em] text-primary/70" data-tagline data-stage={stage}>
+  <span class="tagline-words flex flex-col gap-2 sm:flex-row">
+    {parts.map((part, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true" class="max-sm:hidden">·</span>}
+        <span>{part}</span>
+      </>
+    ))}
+  </span>
+  <!-- A popover, so the stars rise in the top layer: above the content and
+       clear of the masthead's scroll-driven fade-out -->
+  <span class="burst" popover="manual" aria-hidden="true">
+    {Array.from({ length: STAR_COUNT }, () => <span class="burst-star" />)}
+  </span>
+</p>
+
+<script>
+  const random = (min: number, max: number) => min + Math.random() * (max - min);
+
+  /** Only a pinned tagline has content scrolling up over it. */
+  function isPinned(element: HTMLElement) {
+    for (let el: HTMLElement | null = element; el; el = el.parentElement) {
+      if (getComputedStyle(el).position === "fixed") return true;
+    }
+    return false;
+  }
+
+  function explode(tagline: HTMLElement, burst: HTMLElement) {
+    const { top, left, width, height } = tagline.getBoundingClientRect();
+    Object.assign(burst.style, {
+      top: `${top}px`,
+      left: `${left}px`,
+      width: `${width}px`,
+      height: `${height}px`,
+    });
+    for (const star of burst.children) {
+      if (!(star instanceof HTMLElement)) continue;
+      const spin = random(90, 270) * (Math.random() < 0.5 ? -1 : 1);
+      star.style.setProperty("--x", `${random(0, 100)}%`);
+      star.style.setProperty("--angle", `${random(-145, -35)}deg`);
+      star.style.setProperty("--reach", `${random(3, 10)}em`);
+      star.style.setProperty("--size", `${random(1, 1.4)}em`);
+      star.style.setProperty("--spin", `${spin}deg`);
+      star.style.setProperty("--burst-out", `${random(1400, 2400)}ms`);
+    }
+    burst.showPopover();
+    burst.classList.add("is-bursting");
+    tagline.classList.add("is-exploded");
+    const animations = burst.getAnimations({ subtree: true });
+    void Promise.allSettled(animations.map(({ finished }) => finished)).then(
+      () => burst.hidePopover(),
+    );
+  }
+
+  function arm(tagline: HTMLElement) {
+    const stage = document.getElementById(tagline.dataset.stage ?? "");
+    const burst = tagline.querySelector<HTMLElement>(".burst");
+    if (!stage || !burst || !isPinned(tagline)) return;
+
+    const covered = () => {
+      const { top, bottom } = tagline.getBoundingClientRect();
+      return stage.getBoundingClientRect().bottom <= (top + bottom) / 2;
+    };
+    // Already behind the content (e.g. a restored scroll position): gone
+    // without a show, like after a burst.
+    if (covered()) {
+      tagline.classList.add("is-exploded");
+      return;
+    }
+    const onScroll = () => {
+      if (!covered()) return;
+      removeEventListener("scroll", onScroll);
+      explode(tagline, burst);
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+  }
+
+  const tagline = document.querySelector<HTMLElement>("[data-tagline]");
+  if (tagline) arm(tagline);
+</script>
+
+<style>
+  /* Once gone, the words never come back */
+  .tagline-words {
+    transition: opacity 150ms ease-out;
+  }
+
+  .tagline.is-exploded .tagline-words {
+    opacity: 0;
+  }
+
+  .burst {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+    pointer-events: none;
+  }
+
+  /* The star glyph comes from src/styles/star-burst.css */
+  .burst-star {
+    --open: translate(
+        calc(cos(var(--angle)) * var(--reach)),
+        calc(sin(var(--angle)) * var(--reach))
+      )
+      rotate(var(--spin)) scale(1);
+    --closed: translate(0, 0) rotate(0) scale(0.3);
+
+    top: 50%;
+    left: var(--x);
+    font-size: var(--size);
+  }
+
+  /* An explosion: all at once, fast out of the gate, then a long glide to a
+     halt, fading as the stars slow down and gone as they stop */
+  .burst.is-bursting .burst-star {
+    animation: burst-out var(--burst-out) cubic-bezier(0.05, 0.8, 0.2, 1) both;
+
+    &::after {
+      animation: fade-away calc(var(--burst-out) * 0.6) ease-in
+        calc(var(--burst-out) * 0.4) both;
+    }
+  }
+
+  @keyframes fade-away {
+    to {
+      opacity: 0;
+    }
+  }
+</style>

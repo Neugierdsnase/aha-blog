@@ -1,0 +1,46 @@
+---
+/**
+ * One column of the landing page's two-column spread: an engraving, a
+ * heading, the slotted text, the `list` slot and a link to the full list.
+ *
+ * Side by side, the columns share the parent grid's five rows through
+ * subgrid, so each part lines up with its counterpart in the other column.
+ * The default slot must therefore hold exactly one element.
+ */
+interface Props {
+  heading: string;
+  /** Path of a single-colour SVG, painted in the text colour. */
+  emblem: string;
+  more: { href: string; label: string };
+}
+
+const { heading, emblem, more } = Astro.props;
+---
+
+<section
+  class="flex flex-col items-center gap-6 px-4 text-center md:row-span-5 md:grid md:grid-rows-subgrid md:justify-items-center md:px-12"
+>
+  <div class="emblem size-32 bg-base-content" style={`--emblem: url("${emblem}")`}></div>
+  <h2 class="text-xl">{heading}</h2>
+  <slot />
+  <slot name="list" />
+  <a href={more.href} class="btn btn-sm btn-secondary">
+    {more.label} 
+  </a>
+</section>
+
+<style>
+  .emblem {
+    mask: var(--emblem) center / contain no-repeat;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      section {
+        animation: fadeIn backwards;
+        animation-timeline: view();
+        animation-range: entry;
+      }
+    }
+  }
+</style>
