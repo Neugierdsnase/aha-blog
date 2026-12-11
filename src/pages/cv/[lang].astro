@@ -1,0 +1,454 @@
+---
+import { markdownToHtml } from "satteri";
+import CvEntry, { type CvEntryData } from "../../components/CvEntry.astro";
+import CvSkillMap from "../../components/CvSkillMap.astro";
+import CvTimeline, { type TimelineEntry } from "../../components/CvTimeline.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import de from "../../../cv/resume.de.json";
+import en from "../../../cv/resume.en.json";
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: "en" }, props: { lang: "en", resume: en } },
+    { params: { lang: "de" }, props: { lang: "de", resume: de } },
+  ];
+}
+
+interface Props {
+  lang: "en" | "de";
+  resume: typeof en;
+}
+
+const LABELS = {
+  en: {
+    now: "Currently",
+    since: "since",
+    timeline: "Career",
+    about: "About me",
+    experience: "Experience",
+    projects: "Projects",
+    education: "Education",
+    certificates: "Certificates",
+    skills: "Skills",
+    skillMap: {
+      title: "Skill map",
+      bands: ["Basic knowledge", "Solid", "Expert"] as const,
+      server: "SRE & server",
+      browser: "HTML & CSS in the browser",
+    },
+    languages: "Languages",
+    present: "present",
+    legend: { work: "Work", education: "Education" },
+    switchTo: { href: "/cv/de", text: "Deutsch", lang: "de" },
+  },
+  de: {
+    now: "Derzeit",
+    since: "seit",
+    timeline: "Werdegang",
+    about: "Über mich",
+    experience: "Berufserfahrung",
+    projects: "Projekte",
+    education: "Ausbildung",
+    certificates: "Zertifikate",
+    skills: "Kenntnisse",
+    skillMap: {
+      title: "Kompetenzkarte",
+      // The soft hyphen lets the label break in the narrow layout's band header.
+      bands: ["Grund\u00ADkenntnisse", "Solide", "Expertise"] as const,
+      server: "SRE & Server",
+      browser: "HTML & CSS im Browser",
+    },
+    languages: "Sprachen",
+    present: "heute",
+    legend: { work: "Beruf", education: "Ausbildung" },
+    switchTo: { href: "/cv/en", text: "English", lang: "en" },
+  },
+};
+
+const { lang, resume } = Astro.props;
+const { basics } = resume;
+const t = LABELS[lang];
+
+/** Resume prose is Markdown; entries render it inline, without the `<p>`. */
+const inline = (markdown: string) =>
+  markdownToHtml(markdown, { features: { gfm: true } })
+    .html.trim()
+    .replace(/^<p>([\s\S]*)<\/p>$/, "$1");
+
+const monthYear = new Intl.DateTimeFormat(lang, {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+// JSON Resume dates are YYYY, YYYY-MM or YYYY-MM-DD.
+const formatDate = (date: string) =>
+  date.length === 4 ? date : monthYear.format(new Date(`${date.slice(0, 7)}-01`));
+const period = (start: string, end?: string) =>
+  `${formatDate(start)} – ${end ? formatDate(end) : t.present}`;
+
+const work = resume.work.map((job, index) => ({
+  id: `work-${index}`,
+  title: job.name,
+  meta: [job.position, job.description],
+  period: period(job.startDate, job.endDate),
+  summary: job.summary && inline(job.summary),
+  highlights: job.highlights?.map(inline),
+}));
+
+const education = resume.education.map((school, index) => ({
+  id: `education-${index}`,
+  title: school.institution,
+  meta: [school.studyType, school.area, school.score],
+  period: period(school.startDate, school.endDate),
+}));
+
+const projects: CvEntryData[] = resume.projects.map((project) => ({
+  title: project.name,
+  url: project.url,
+  // A missing end date means "unknown" here, not "ongoing".
+  period: project.endDate
+    ? period(project.startDate, project.endDate)
+    : project.startDate && formatDate(project.startDate),
+  summary: project.description && inline(project.description),
+  highlights: project.highlights?.map(inline),
+}));
+
+const certificates: CvEntryData[] = resume.certificates.map((certificate) => ({
+  title: certificate.name,
+  meta: [certificate.issuer],
+  period: formatDate(certificate.date),
+}));
+
+const firstJob = resume.work.map((job) => job.startDate).sort()[0];
+const timeline: TimelineEntry[] = [
+  ...resume.work.map((job, index) => ({
+    id: work[index].id,
+    label: job.name,
+    kind: "work" as const,
+    start: job.startDate,
+    end: job.endDate,
+    period: work[index].period,
+    muted: !job.tech,
+  })),
+  ...resume.education.map((school, index) => ({
+    id: education[index].id,
+    label: school.institution,
+    kind: "education" as const,
+    start: school.startDate,
+    end: school.endDate,
+    period: education[index].period,
+    muted: !school.tech,
+  })),
+]
+  .filter((entry) => entry.start >= firstJob)
+  .sort((a, b) => b.start.localeCompare(a.start));
+
+const current = resume.work
+  .map((job, index) => ({ ...job, id: work[index].id }))
+  .filter((job) => !job.endDate);
+
+const contacts = [
+  { text: basics.email, href: `mailto:${basics.email}` },
+  { text: new URL(basics.url).host, href: basics.url },
+  ...basics.profiles.map(({ network, url }) => ({ text: network, href: url })),
+];
+---
+
+<BaseLayout lang={lang} title="CV" description={`${basics.name}, ${basics.label}`}>
+  <div class="cv content-container">
+    <header class="tile cv-intro">
+      <a class="cv-lang" href={t.switchTo.href} hreflang={t.switchTo.lang} lang={t.switchTo.lang}>
+        {t.switchTo.text}
+      </a>
+      <h1>{basics.name}</h1>
+      <p class="cv-label">{basics.label} · {basics.location.city}</p>
+      <ul class="cv-contacts">
+        {contacts.map(({ text, href }) => <li><a {href}>{text}</a></li>)}
+      </ul>
+    </header>
+
+    <section class="tile cv-now">
+      <h2>{t.now}</h2>
+      <ul>
+        {current.map((job) => (
+          <li>
+            <a href={`#${job.id}`}>{job.name}</a>
+            <span>{t.since} {formatDate(job.startDate)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="tile cv-timeline-tile">
+      <h2>{t.timeline}</h2>
+      <CvTimeline entries={timeline} legend={t.legend} />
+    </section>
+
+    <section class="tile cv-about">
+      <h2>{t.about}</h2>
+      <p set:html={inline(basics.summary)} />
+    </section>
+
+    <section class="tile cv-skills">
+      <h2>{t.skills}</h2>
+      <dl>
+        {resume.skills.map(({ name, keywords }) => (
+          <div>
+            <dt>{name}</dt>
+            <dd>
+              <ul class="cv-chips">
+                {keywords.map((keyword) => <li>{keyword}</li>)}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="tile cv-languages">
+      <h2>{t.languages}</h2>
+      <dl>
+        {resume.languages.map(({ language, fluency }) => (
+          <div>
+            <dt>{language}</dt>
+            <dd>{fluency}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="tile cv-skill-map-tile">
+      <h2>{t.skillMap.title}</h2>
+      <CvSkillMap points={resume.skillMap} labels={t.skillMap} />
+    </section>
+
+    <section class="cv-experience">
+      <h2>{t.experience}</h2>
+      <div class="cv-cards">
+        {work.map((entry) => (
+          <div class="tile">
+            <CvEntry {entry} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="tile cv-projects">
+      <h2>{t.projects}</h2>
+      <div class="cv-stack">
+        {projects.map((entry) => <CvEntry {entry} />)}
+      </div>
+    </section>
+
+    <section class="tile cv-education">
+      <h2>{t.education}</h2>
+      <div class="cv-stack">
+        {education.map((entry) => <CvEntry {entry} />)}
+      </div>
+      <h2 class="cv-subheading">{t.certificates}</h2>
+      <div class="cv-stack">
+        {certificates.map((entry) => <CvEntry {entry} />)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .cv {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 7rem 4rem;
+  }
+
+  .tile {
+    position: relative;
+    padding: 1.5rem;
+    border-radius: var(--radius-box);
+    background: var(--color-base-200);
+  }
+
+  h2 {
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    color: var(--color-foreground-subtle);
+  }
+
+  .cv-intro {
+    padding-block: 2rem;
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      line-height: 1.05;
+    }
+  }
+
+  .cv-label {
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+    font-style: italic;
+  }
+
+  .cv-lang {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+  }
+
+  .cv-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .cv a {
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      color: var(--color-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .cv-contacts a,
+  .cv-lang,
+  .cv-now a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .cv-now li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    font-size: 1.25rem;
+
+    + li {
+      margin-top: 0.75rem;
+    }
+
+    span {
+      font-size: 0.9rem;
+      font-variant: small-caps;
+      color: var(--color-foreground-subtle);
+    }
+  }
+
+  .cv-about p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .cv-skills,
+  .cv-languages {
+    dl > div + div {
+      margin-top: 0.85rem;
+    }
+
+    dt {
+      font-weight: bold;
+    }
+  }
+
+  .cv-languages dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+
+    dd {
+      color: var(--color-foreground-subtle);
+      text-align: right;
+    }
+  }
+
+  .cv-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+
+    li {
+      padding: 0.1rem 0.6rem;
+      border-radius: var(--radius-field);
+      font-size: 0.9rem;
+      background: var(--color-base-300);
+    }
+  }
+
+  .cv-experience > h2 {
+    margin: 1.5rem 0 1rem 0.25rem;
+  }
+
+  .cv-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+
+    /* A timeline row links here: mark the card it lands on. */
+    .tile:has(> :global(:target)) {
+      outline: 2px solid var(--color-primary);
+    }
+  }
+
+  .cv-stack > :global(* + *) {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-base-300);
+  }
+
+  .cv-education :global(:target) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 0.5rem;
+    border-radius: 2px;
+  }
+
+  .cv-subheading {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 1024px) {
+    .cv {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .cv-timeline-tile,
+    .cv-skill-map-tile,
+    .cv-experience {
+      grid-column: 1 / -1;
+    }
+
+    .cv-intro {
+      grid-column: span 8;
+    }
+
+    .cv-now {
+      grid-column: span 4;
+    }
+
+    .cv-about {
+      grid-column: span 6;
+    }
+
+    .cv-skills {
+      grid-column: span 3;
+    }
+
+    .cv-languages {
+      grid-column: span 3;
+    }
+
+    .cv-projects,
+    .cv-education {
+      grid-column: span 6;
+    }
+  }
+</style>

@@ -9,7 +9,7 @@ test("epigraph visual regression", async ({ page }) => {
   await page.goto("/test-content/epigraph-test");
   await page.evaluate(() => document.fonts.ready);
 
-  // Webmentions island settles to empty once the blocked fetch aborts
+  // Webmentions stay unrendered once the blocked fetch aborts
   await expect(page.locator(".webmentions")).toHaveCount(0);
 
   const article = page.getByTestId("article-container");

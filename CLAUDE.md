@@ -33,6 +33,8 @@ Run /simplify before presenting code to the user.
 - `src/content/blog/` - Blog posts (MDX)
 - `src/content/book/` - Book reviews (MDX)
 - `src/content/test-content/` - Test fixtures for visual regression
+- `cv/` - CV as [JSON Resume](https://jsonresume.org/schema) data, one file per
+  language (`resume.en.json`, `resume.de.json`); not rendered by the site
 
 ### Key Components
 

@@ -163,7 +163,6 @@
   --breakpoint-desktop: calc(760px + 480px);
 
   --font-old: "Tinos NF", serif;
-  --font-soria: Soria, "Tinos NF", serif;
   --font-display: Soria, "Tinos NF", serif;
   --font-galnoy: Galnoy, "Tinos NF", serif;
   --font-serif:
@@ -244,30 +243,6 @@
   }
 }
 
-@keyframes fadeOut {
-  0% {
-    opacity: 1;
-    filter: blur(0);
-    transform: scale(1);
-  }
-
-  100% {
-    opacity: 0;
-    filter: blur(4px);
-    transform: scale(0.92);
-  }
-}
-
-@keyframes shiftUp {
-  0% {
-    transform: translateY(3.5rem);
-  }
-
-  100% {
-    transform: translateY(0rem);
-  }
-}
-
 @layer base {
   :root {
     font-size: 16px;
@@ -288,48 +263,6 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
-  }
-
-  @layer components {
-    @media screen and (prefers-reduced-motion: no-preference) {
-      @supports (animation-timeline: scroll()) {
-        .scrollfade {
-          animation: fadeOut forwards;
-          animation-timeline: view();
-          animation-range: contain 88% 94%;
-        }
-
-        .body {
-          timeline-scope: --tracked-heading, --tracked-tagline;
-        }
-
-        .tracked-heading {
-          view-timeline: --tracked-heading;
-          animation: opacityOut backwards;
-          animation-timeline: view();
-          animation-range: contain 92% cover;
-        }
-
-        .animated-heading {
-          animation: shiftUp backwards;
-          animation-timeline: --tracked-heading;
-          animation-range: contain 92% cover;
-        }
-
-        .tracked-tagline {
-          view-timeline: --tracked-tagline;
-          animation: opacityOut backwards;
-          animation-timeline: view();
-          animation-range: contain 92% cover;
-        }
-
-        .animated-tagline {
-          animation: shiftUp backwards;
-          animation-timeline: --tracked-tagline;
-          animation-range: contain 92% cover;
-        }
-      }
-    }
   }
 }
 
@@ -363,17 +296,6 @@
     text-shadow: none !important;
   }
 
-  /* Compact layout: single column, tight gap */
-  .body {
-    display: block !important;
-    width: 100% !important;
-  }
-
-  /* Remove staggered card offset */
-  main > .card:nth-child(even) {
-    transform: none !important;
-  }
-
   /* Cards: no chrome, just a top border as separator */
   .card {
     border: none !important;
@@ -390,15 +312,6 @@
 
   .card li {
     margin-bottom: 0.1rem !important;
-  }
-
-  /* Strip tag badges but keep them readable */
-  .badge-secondary {
-    background: none !important;
-    border: 1px solid #aaa !important;
-    color: #333 !important;
-    font-size: 0.75em !important;
-    padding: 0 0.3em !important;
   }
 
   /* Typography scale */
@@ -442,16 +355,5 @@
   a {
     text-decoration: underline !important;
     color: inherit !important;
-  }
-
-  main {
-    display: block !important;
-    columns: 2;
-    column-gap: 1.5rem;
-  }
-
-  main > .card {
-    break-inside: avoid;
-    page-break-inside: avoid;
   }
 }

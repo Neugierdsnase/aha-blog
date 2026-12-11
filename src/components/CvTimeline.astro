@@ -1,0 +1,220 @@
+---
+export type TimelineEntry = {
+  /** Fragment id of the card this bar links to. */
+  id: string;
+  /** Entries sharing a label and kind share a row. */
+  label: string;
+  kind: "work" | "education";
+  /** JSON Resume dates: YYYY, YYYY-MM or YYYY-MM-DD. */
+  start: string;
+  /** Missing means ongoing. */
+  end?: string;
+  /** Human-readable date range, for assistive tech and the tooltip. */
+  period: string;
+  /** De-emphasised; a row is muted only when all of its entries are. */
+  muted?: boolean;
+};
+
+interface Props {
+  /** Rows appear in the order of each label's first entry. */
+  entries: TimelineEntry[];
+  legend: Record<TimelineEntry["kind"], string>;
+}
+
+const { entries, legend } = Astro.props;
+
+/** Months since year 0; `end` dates are exclusive, so they cover their month or year. */
+function toMonth(date: string, edge: "start" | "end") {
+  const [year, month] = date.split("-").map(Number);
+  if (month === undefined) return year * 12 + (edge === "end" ? 12 : 0);
+  return year * 12 + month - 1 + (edge === "end" ? 1 : 0);
+}
+
+const today = new Date();
+const now = today.getFullYear() * 12 + today.getMonth() + 1;
+const firstYear = Math.min(
+  ...entries.map((entry) => Number(entry.start.slice(0, 4))),
+);
+const years = Array.from(
+  { length: today.getFullYear() - firstYear + 1 },
+  (_, index) => firstYear + index,
+);
+const axisStart = firstYear * 12;
+const axisLength = years.length * 12;
+const position = (month: number) => ((month - axisStart) / axisLength).toFixed(4);
+
+type Bar = TimelineEntry & { from: string; to: string };
+const rows = new Map<string, { label: string; kind: TimelineEntry["kind"]; bars: Bar[] }>();
+for (const entry of entries) {
+  const key = `${entry.kind}:${entry.label}`;
+  const row = rows.get(key) ?? { label: entry.label, kind: entry.kind, bars: [] };
+  row.bars.push({
+    ...entry,
+    from: position(toMonth(entry.start, "start")),
+    to: position(entry.end ? toMonth(entry.end, "end") : now),
+  });
+  rows.set(key, row);
+}
+---
+
+<div class="cv-timeline" style={`--years: ${years.length}`}>
+  <ul class="cv-timeline-legend">
+    {Object.entries(legend).map(([kind, text]) => (
+      <li data-kind={kind}>{text}</li>
+    ))}
+  </ul>
+
+  <ol class="cv-timeline-rows">
+    {[...rows.values()].map(({ label, kind, bars }) => (
+      <li data-muted={bars.every((bar) => bar.muted) ? "" : undefined}>
+        <span class="cv-timeline-label" aria-hidden="true">{label}</span>
+        <span class="cv-timeline-track">
+          {bars.map(({ id, end, period, from, to }) => (
+            <a
+              href={`#${id}`}
+              title={period}
+              class="cv-timeline-bar"
+              data-kind={kind}
+              data-ongoing={end ? undefined : ""}
+              style={`--from: ${from}; --to: ${to}`}
+            >
+              <span class="sr-only">{label}, {period}</span>
+            </a>
+          ))}
+        </span>
+      </li>
+    ))}
+  </ol>
+
+  <ol class="cv-timeline-axis" aria-hidden="true">
+    {years.map((year) => <li>{year}</li>)}
+  </ol>
+</div>
+
+<style>
+  .cv-timeline {
+    --label-width: 18rem;
+    --work: var(--color-primary);
+    --education: var(--color-info);
+    --gridline: color-mix(in oklch, currentColor 10%, transparent);
+    font-size: 0.95rem;
+  }
+
+  .cv-timeline-legend {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    color: var(--color-foreground-subtle);
+
+    li::before {
+      content: "";
+      display: inline-block;
+      width: 0.75rem;
+      height: 0.75rem;
+      margin-right: 0.5rem;
+      border-radius: 2px;
+      background: var(--work);
+    }
+
+    [data-kind="education"]::before {
+      background: var(--education);
+    }
+  }
+
+  .cv-timeline-rows li,
+  .cv-timeline-axis {
+    display: grid;
+    grid-template-columns: var(--label-width) 1fr;
+    column-gap: 1rem;
+    align-items: center;
+  }
+
+  .cv-timeline-rows li {
+    padding-block: 0.2rem;
+    border-radius: 0.25rem;
+
+    &:hover {
+      background: color-mix(in oklch, var(--color-base-content) 6%, transparent);
+    }
+
+    &[data-muted]:not(:hover, :focus-within) {
+      opacity: 0.6;
+    }
+  }
+
+  .cv-timeline-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cv-timeline-track {
+    position: relative;
+    height: 1.1rem;
+    background: linear-gradient(to right, var(--gridline) 1px, transparent 1px)
+      0 0 / calc(100% / var(--years)) 100%;
+  }
+
+  .cv-timeline-bar {
+    position: absolute;
+    inset-block: 0.15rem;
+    left: calc(var(--from) * 100%);
+    width: max(4px, calc((var(--to) - var(--from)) * 100%));
+    border-radius: 2px;
+    background: var(--work);
+
+    &[data-kind="education"] {
+      background: var(--education);
+    }
+
+    &:is(:hover, :focus-visible) {
+      filter: brightness(1.2);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-base-content);
+      outline-offset: 2px;
+    }
+
+    /* Still running: the bar runs off into today instead of stopping. */
+    &[data-ongoing] {
+      mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+    }
+  }
+
+  .cv-timeline-axis {
+    grid-template-columns: var(--label-width) repeat(var(--years), minmax(0, 1fr));
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-foreground-subtle);
+
+    li:first-child {
+      grid-column-start: 2;
+    }
+
+    li:nth-child(even) {
+      visibility: hidden;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .cv-timeline-rows li {
+      grid-template-columns: 1fr;
+      row-gap: 0.15rem;
+    }
+
+    .cv-timeline-axis {
+      grid-template-columns: repeat(var(--years), minmax(0, 1fr));
+
+      li:first-child {
+        grid-column-start: 1;
+      }
+
+      li:not(:nth-child(4n + 1)) {
+        visibility: hidden;
+      }
+    }
+  }
+</style>

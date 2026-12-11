@@ -4,8 +4,6 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
-import react from "@astrojs/react";
-
 /**
  * Opens external links in a new tab. Markdown links can't carry attributes;
  * inline JSX `<a>` tags in MDX are separate nodes and keep the attributes they
@@ -35,11 +33,8 @@ export default defineConfig({
       hastPlugins: [externalLinks],
     }),
   },
-  integrations: [mdx(), sitemap(), react()],
+  integrations: [mdx(), sitemap()],
   vite: {
-    resolve: {
-      dedupe: ["react", "react-dom"],
-    },
     plugins: [tailwindcss()],
   },
 });

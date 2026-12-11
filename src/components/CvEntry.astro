@@ -1,0 +1,98 @@
+---
+export type CvEntryData = {
+  /** Fragment id, so timeline rows can link to the entry. */
+  id?: string;
+  title: string;
+  url?: string;
+  /** Position and organisation details, joined into one byline. */
+  meta?: (string | undefined)[];
+  period?: string;
+  /** Inline HTML, already rendered from the resume's Markdown. */
+  summary?: string;
+  highlights?: string[];
+};
+
+interface Props {
+  entry: CvEntryData;
+}
+
+const { id, title, url, meta = [], period, summary, highlights } =
+  Astro.props.entry;
+const byline = meta.filter(Boolean).join(" · ");
+---
+
+<article class="cv-entry" {id}>
+  <header>
+    <h3>{url ? <a href={url}>{title}</a> : title}</h3>
+    {period && <p class="cv-entry-period">{period}</p>}
+  </header>
+  {byline && <p class="cv-entry-meta">{byline}</p>}
+  {summary && <p class="cv-entry-summary" set:html={summary} />}
+  {highlights && (
+    <ul>
+      {highlights.map((highlight) => <li set:html={highlight} />)}
+    </ul>
+  )}
+</article>
+
+<style>
+  .cv-entry {
+    scroll-margin-top: 6rem;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  h3 {
+    font-size: 1.35rem;
+
+    a {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .cv-entry-period,
+  .cv-entry-meta {
+    font-size: 0.9rem;
+    color: var(--color-foreground-subtle);
+  }
+
+  .cv-entry-period {
+    font-variant: small-caps;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .cv-entry-meta {
+    margin-top: 0.35rem;
+  }
+
+  .cv-entry-summary {
+    margin-top: 0.75rem;
+  }
+
+  ul {
+    margin-top: 0.75rem;
+    padding-left: 1.1rem;
+    list-style: square;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+
+  li :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
