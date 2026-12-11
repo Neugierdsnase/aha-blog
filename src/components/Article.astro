@@ -2,7 +2,7 @@
 import ArticleMeta from "./ArticleMeta.astro";
 import FormattedDate from "./FormattedDate.astro";
 import SyndicationLinks from "./SyndicationLinks.astro";
-import Webmentions from "./Webmentions";
+import Webmentions from "./Webmentions.astro";
 
 export type ArticleLinkProps = {
   author?: string;
@@ -54,6 +54,6 @@ const {
       </p>
     )}
 
-    {url && <Webmentions url={url} client:idle />}
+    {url && <Webmentions url={url} />}
   </section>
 </article>

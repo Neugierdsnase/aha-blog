@@ -1,7 +1,6 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
 import { GOATCOUNTER_URL, NAV_PAGES } from "../consts";
-import { HomeLink } from "../components/HomeLink.tsx";
 import NavMenu from "../components/NavMenu.astro";
 
 type Props = {
@@ -39,7 +38,11 @@ const isIndex = Astro.url.pathname === "/";
       style="view-transition-name: --nav;"
       aria-label="Main navigation"
     >
-      {!isIndex && <HomeLink />}
+      {!isIndex && (
+        <a href="/" aria-label="Startseite" class="btn btn-ghost btn-sm">
+          Konstantin Kovar
+        </a>
+      )}
       <div class="ml-auto">
         <NavMenu items={NAV_PAGES} menuAriaLabel="Toggle navigation" />
       </div>

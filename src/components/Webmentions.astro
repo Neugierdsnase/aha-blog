@@ -1,0 +1,21 @@
+---
+import "./Webmentions.css";
+
+interface Props {
+  url: string;
+}
+
+const { url } = Astro.props;
+---
+
+<div data-webmentions={url}></div>
+
+<script>
+  import { loadWebmentions } from "../lib/webmentions";
+
+  for (const placeholder of document.querySelectorAll<HTMLElement>(
+    "[data-webmentions]",
+  )) {
+    void loadWebmentions(placeholder);
+  }
+</script>
