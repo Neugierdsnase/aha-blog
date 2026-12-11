@@ -22,6 +22,7 @@
   "work": [
     {
       "name": "willhaben",
+      "tech": true,
       "description": "Meistbesuchte österreichische Website",
       "startDate": "2024-02",
       "summary": "Diesmal als tatsächlicher Angestellter.",
@@ -34,6 +35,7 @@
     },
     {
       "name": "Seatti",
+      "tech": true,
       "description": "VC-finanziertes Startup in sehr frühem Stadium",
       "startDate": "2022-07",
       "endDate": "2023-08",
@@ -45,6 +47,7 @@
     },
     {
       "name": "willhaben",
+      "tech": true,
       "description": "Meistbesuchte österreichische Website",
       "startDate": "2021-05",
       "endDate": "2022-04",
@@ -59,6 +62,7 @@
     },
     {
       "name": "Coding School & Academy Wörthersee",
+      "tech": true,
       "startDate": "2021-05",
       "endDate": "2022-06",
       "highlights": [
@@ -70,6 +74,7 @@
     },
     {
       "name": "Web&Söhne",
+      "tech": true,
       "startDate": "2020-01",
       "endDate": "2022-04",
       "highlights": [
@@ -80,6 +85,7 @@
     },
     {
       "name": "Freiberuflich",
+      "tech": true,
       "startDate": "2018-11",
       "summary": "Webentwicklung und technische Beratung",
       "highlights": [
@@ -90,6 +96,7 @@
     },
     {
       "name": "der brutkasten",
+      "tech": true,
       "position": "WordPress & Frontend Entwickler",
       "startDate": "2018-04",
       "endDate": "2018-11",
@@ -101,6 +108,7 @@
     },
     {
       "name": "Bezirksämter 16 & 17, Stadt Wien",
+      "tech": false,
       "startDate": "2015-05",
       "endDate": "2020-12",
       "summary": "Verwaltungsstrafen und Gewerberecht",
@@ -113,6 +121,7 @@
     },
     {
       "name": "MA 35, Stadt Wien",
+      "tech": false,
       "description": "Einwanderungsverfahren",
       "startDate": "2012-12",
       "endDate": "2015-04",
@@ -124,6 +133,7 @@
     },
     {
       "name": "Praktika",
+      "tech": false,
       "startDate": "2008-06",
       "endDate": "2012-12",
       "highlights": [
@@ -169,6 +179,7 @@
   "education": [
     {
       "institution": "FHWien der WKW",
+      "tech": false,
       "area": "Contentproduktion & digitales Medienmanagement",
       "startDate": "2015-09",
       "endDate": "2018-10",
@@ -176,6 +187,7 @@
     },
     {
       "institution": "Universität Wien",
+      "tech": false,
       "area": "Katholische Theologie und Latein",
       "studyType": "Lehramtsstudium",
       "startDate": "2010-09",
@@ -183,18 +195,21 @@
     },
     {
       "institution": "Wirtschaftsuniversität Wien",
+      "tech": false,
       "area": "Betriebswirtschaftslehre",
       "startDate": "2009-09",
       "endDate": "2010-06"
     },
     {
       "institution": "Universität Wien",
+      "tech": false,
       "area": "Katholische Fachtheologie",
       "startDate": "2008-09",
       "endDate": "2009-06"
     },
     {
       "institution": "Bundesgymnasium Wien XIX",
+      "tech": false,
       "area": "Humanistischer Zweig",
       "studyType": "AHS-Matura",
       "startDate": "2000-09",
